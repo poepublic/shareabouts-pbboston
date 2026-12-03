@@ -3,9 +3,9 @@
     <div class="modal-dialog">
       <div class="modal-header conflict-modal-header">
         <h3>
-          ⚠️ Concurrent Edit Conflict
+          ⚠️ Someone else edited this proposal while you were working!
           <span v-if="totalConflicts > 1" class="conflict-step-badge">
-            ({{ currentIndex + 1 }} of {{ totalConflicts }})
+            (Proposal {{ currentIndex + 1 }} of {{ totalConflicts }})
           </span>
         </h3>
         <button class="modal-close-btn" @click="$emit('close')">×</button>
@@ -13,21 +13,26 @@
 
       <div class="modal-body">
         <p class="conflict-notice">
-          Another admin has saved changes since you opened this page. We have loaded the current proposals from GitHub.
-          Please verify your updates for <strong v-if="currentConflict.slug">"{{ currentConflict.title || currentConflict.slug }}"</strong>, make any adjustments needed, and resolve the conflict below.
+          Another admin saved changes to <strong>"{{ currentConflict.title || currentConflict.slug }}"</strong> after you started editing. Compare the two versions below and pick which one to keep.
+          <br>
+          Want parts of both? Pick the version closer to what you want, then make the remaining changes in the editor before saving.
         </p>
 
         <div v-if="!currentHeadProposal" class="banner" data-state="danger">
-          This proposal was removed from GitHub by another administrator. Choosing "Discard My Changes" will remove it from your editor.
+          Another admin deleted this proposal while you were editing it.
+          <ul>
+            <li><strong>Use their version</strong> removes it from your editor.</li>
+            <li><strong>Keep my version</strong> keeps it in your editor. It will be added back when you save.</li>
+          </ul>
         </div>
 
         <div class="conflict-comparison" v-else-if="currentHeadProposal && currentLocalProposal">
-          <h4>Comparison: Latest on GitHub vs Your Local Changes</h4>
+          <h4>Compare the two versions. Highlighted rows are where your version is different.</h4>
           <div class="diff-table">
             <div class="diff-row diff-header-row">
               <div class="diff-col field-name">Field</div>
-              <div class="diff-col col-head">Latest on GitHub (HEAD)</div>
-              <div class="diff-col col-local">Your Unsaved Changes</div>
+              <div class="diff-col col-head">Saved version (by another admin)</div>
+              <div class="diff-col col-local">Your version (not saved yet)</div>
             </div>
 
             <!-- Title Diff -->
@@ -78,17 +83,22 @@
               </div>
             </div>
           </div>
+          <p>
+            <strong>Changed the image?</strong> Images aren't shown here. If you're not sure which to keep, choose
+            <strong>Use their version</strong>, check the image in the editor, and upload yours again if needed.
+          </p>
         </div>
       </div>
 
       <div class="modal-footer">
+        <p class="conflict-save-hint">Neither choice saves right away. You'll still need to click <strong>Save</strong> afterward.</p>
         <button
           type="button"
           class="button"
           data-variant="danger"
           @click="onUseHead"
         >
-          Discard My Changes & Use Latest HEAD
+          Use their version (discard mine)
         </button>
         <button
           type="button"
@@ -96,7 +106,7 @@
           data-variant="primary"
           @click="onKeepLocal"
         >
-          Keep My Local Changes
+          Keep my version
         </button>
       </div>
     </div>
@@ -221,6 +231,13 @@ function onKeepLocal() {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--admin-color-text);
+}
+
+.conflict-save-hint {
+  margin: 0 auto 0 0;
+  align-self: center;
+  font-size: 0.85rem;
+  color: var(--admin-color-text-muted);
 }
 
 .diff-table {
