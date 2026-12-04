@@ -567,22 +567,27 @@ details[open]
 }
 
 .voter-attestation-list {
-  list-style-type: disc;
+  list-style-type: square;
+  margin-bottom: 0;
+  padding-left: 1.25rem;
 }
 
 .voter-attestation-label {
   font-weight: 600;
-  font-size: 1.5rem;
   color: var(--iia-indigo-blue);
   margin: 0;
   padding: 0;
 }
 
+.voter-attestation-label:has(:checked) {
+  color: var(--iia-vibrant-green-alt);
+}
+
 #voter-attestation-checkbox {
-  border: 3px solid var(--iia-indigo-blue);
+  border: 3px solid var(--iia-fog-grey);
   margin-right: 0;
-  height: 18px;
-  width: 18px;
+  height: 15px;
+  width: 15px;
 }
 
 .voter-attestation-list li > label {
@@ -590,9 +595,10 @@ details[open]
 }
 
 #voter-neighborhood-input {
-  width: 90%;
+  width: fit-content;
+  min-width: 40%;
   border: none;
-  margin-top: none;
+  margin-top: 0.2rem;
   margin-bottom: 1rem;
   border-radius: 1rem;
 }
@@ -603,7 +609,7 @@ details[open]
   background-color: var(--iia-vibrant-green);
   color: white;
   border: none;
-  padding: 1rem;
+  padding: 0.75rem;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -1193,7 +1199,7 @@ summary.survey-select-input,
     background: none;
   }
 
-  h1, h2, .info-text, label, select, input {
+  h1, h2, label, select, input {
     color: white;
   }
 
@@ -1203,7 +1209,7 @@ summary.survey-select-input,
     color: var(--iia-fog-grey) !important;
   }
 
-  p, li {
+  p, li, span, .info-text {
     color: var(--iia-fog-grey);
   }
 
@@ -1241,8 +1247,11 @@ summary.survey-select-input,
 
   /* Auth */
   .voter-attestation-label {
-    color: var(--iia-electric-purple-alt);
-    background: color-mix(in srgb, var(--iia-dark-blue) 50%, transparent);
+    color: var(--iia-fog-grey);
+  }
+
+  .voter-attestation-label:has(:checked) {
+    color: var(--iia-vibrant-green);
   }
 
   a.already-have-voter-code, a.need-a-voter-code {
