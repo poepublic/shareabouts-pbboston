@@ -200,9 +200,14 @@ summary {
 /* Menu */
 li.menu-item > a {
   font-weight: 500;
-  font-size: 1.2rem;
   text-transform: uppercase;
   color: var(--iia-electric-purple);
+}
+
+
+.menu .menu-item > a {
+  font-size: 1.5rem;
+  padding: 0.5rem 1rem;
 }
 
 /* Welcome page */
@@ -323,7 +328,7 @@ li.menu-item > a {
 }
 
 .ballot-banner-headline {
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: bold;
 }
 
@@ -960,7 +965,6 @@ summary.survey-select-input,
 
   #verify-button, #submit-survey {
     font-size: 1.4rem;
-    width: 20vw;
     align-self: center;
   }
 
@@ -1174,6 +1178,10 @@ summary.survey-select-input,
 
   .secondary-emphasis {
     color: var(--iia-vibrant-green);
+  }
+
+  .menu .menu-item > a{
+    background: var(--iia-dark-blue);
   }
 
   li.menu-item > a {
