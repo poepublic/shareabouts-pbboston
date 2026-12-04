@@ -1075,7 +1075,6 @@ summary.survey-select-input,
 
 /* Super large screen */
 @media (width >= 2000px) {
-  #home-page,
   #auth-page,
   #faq-page,
   #privacy-page,
@@ -1085,8 +1084,21 @@ summary.survey-select-input,
     margin-right: 15vw;
   }
 
+  #home-page {
+    margin-left: 10vw;
+    margin-right: 10vw;
+  }
+
   h1 {
     font-size: 3rem;
+  }
+
+  .faq-title {
+    font-size: 3rem;
+  }
+
+  .faq-question, .faq-answer {
+    font-size: 1.5rem;
   }
 
   input[type="checkbox"] {
@@ -1117,7 +1129,7 @@ summary.survey-select-input,
   label,
   select,
   input {
-    font-size: 2rem;
+    font-size: 1.5rem;
   }
   
   .access .menu-item > a {
@@ -1126,19 +1138,20 @@ summary.survey-select-input,
   }
 
   #home-page {
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   .home-header,
+  .auth-page-header,
   .ballot-page-header,
   .faq-page-header,
   .terms-page-header,
   .privacy-page-header {
-    font-size: 5rem;
+    font-size: 4rem;
   }
 
   .bigger-text {
-    font-size: 6.5rem;
+    font-size: 5rem;
   }
 
   .secondary-emphasis {
@@ -1207,7 +1220,7 @@ summary.survey-select-input,
     color: white;
   }
 
-  .scribble-text.scribble-text-pink.bigger-text {
+  .scribble-text.scribble-text-pink {
     color: var(--iia-urban-pink-alt) !important;
     background: color-mix(in srgb, var(--iia-dark-blue) 75%, transparent);
   }
