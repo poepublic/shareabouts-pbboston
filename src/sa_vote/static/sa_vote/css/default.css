@@ -620,6 +620,10 @@ details[open]
   margin-bottom: 2rem;
 }
 
+.faq-title {
+  font-size: 2rem;
+}
+
 .faq-item {
   background: white;
 }
