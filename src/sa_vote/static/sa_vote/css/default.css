@@ -328,7 +328,7 @@ li.menu-item > a {
 }
 
 .ballot-banner-headline {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: bold;
 }
 
@@ -690,6 +690,13 @@ details[open] summary.faq-question:after {
 }
 
 /* Success/survey page */
+
+.survey, .newsletter-signup, .share-promo {
+  background: var(--iia-callout-blue);
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
 .survey-page {
   display: flex;
   flex-direction: column;
@@ -730,7 +737,7 @@ details[open] summary.faq-question:after {
 
 .success-icon {
   margin: 1rem;
-  width: 150px;
+  width: 85px;
   align-self: center;
   justify-self: center;
 }
@@ -742,6 +749,10 @@ details[open] summary.faq-question:after {
 .survey-submitted-message {
   text-align: center;
   font-weight: bold;
+}
+
+#survey-age-input {
+  width: fit-content;
 }
 
 /* Promotion screen */
@@ -797,8 +808,13 @@ details[open] summary.faq-question:after {
 }
 
 .share-preview-domain {
+  color: var(-iia-dark-blue);
   font-size: 0.875rem;
   text-transform: uppercase;
+}
+
+.share-preview-description {
+  color: var(-iia-dark-blue);
 }
 
 .share-buttons {
