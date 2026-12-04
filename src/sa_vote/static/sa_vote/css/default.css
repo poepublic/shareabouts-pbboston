@@ -219,9 +219,9 @@ li.menu-item > a {
   width: fit-content;
   max-width: 50vw;
   align-content: center;
-  justify-content: center;
+  justify-content: left;
   padding: 1rem;
-  gap: 1.5rem;
+  gap: 1rem;
   border-radius: 1rem;
 }
 
@@ -1089,10 +1089,6 @@ summary.survey-select-input,
     font-size: 2rem;
   }
 
-  .vote-link {
-    width: 30vw;
-  }
-
   .proposal-cost {
     font-size: 2rem;
   }
@@ -1112,6 +1108,11 @@ summary.survey-select-input,
   select,
   input {
     font-size: 2rem;
+  }
+  
+  .access .menu-item > a {
+    font-size: 1.25rem;
+    font-weight: normal;
   }
 
   #home-page {
