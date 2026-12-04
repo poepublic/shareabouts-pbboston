@@ -103,15 +103,15 @@ dialog {
 }
 
 .yield-icon-header {
-  background-image: url("/static/img/other-graphics/CustomIcon_Yield_White.svg");
+  background-image: url("/static/img/other-graphics/CustomIcon_Yield_Green.svg");
 }
 
 .lock-icon-header {
-  background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Black.svg");
+  background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Green.svg");
 }
 
 .bulb-icon-header {
-  background-image: url("/static/img/iia/ProcessIcon_01_Black.svg");
+  background-image: url("/static/img/iia/ProcessIcon_01_Green.svg");
 }
 
 .dialog-actions {
@@ -560,7 +560,8 @@ details[open]
   justify-items: center;
 }
 
-#auth-page img {
+#auth-page img,
+#faq-page .success-icon {
   width: 85px;
   padding-bottom: 1rem;
   margin: 0;
@@ -622,6 +623,15 @@ details[open]
 }
 
 /* FAQ page */
+
+.faq-header-container {
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+}
+
 .faq-section {
   margin-bottom: 2rem;
 }
