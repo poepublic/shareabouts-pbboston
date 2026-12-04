@@ -1075,6 +1075,16 @@ summary.survey-select-input,
 
 /* Super large screen */
 @media (width >= 2000px) {
+  #home-page,
+  #auth-page,
+  #faq-page,
+  #privacy-page,
+  #terms-page,
+  #survey-page {
+    margin-left: 15vw;
+    margin-right: 15vw;
+  }
+
   h1 {
     font-size: 3rem;
   }
