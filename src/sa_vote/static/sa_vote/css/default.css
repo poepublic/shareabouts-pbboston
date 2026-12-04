@@ -1087,18 +1087,11 @@ summary.survey-select-input,
   #home-page {
     margin-left: 10vw;
     margin-right: 10vw;
+    gap: 1rem;
   }
 
   h1 {
     font-size: 3rem;
-  }
-
-  .faq-title {
-    font-size: 3rem;
-  }
-
-  .faq-question, .faq-answer {
-    font-size: 1.5rem;
   }
 
   input[type="checkbox"] {
@@ -1109,18 +1102,6 @@ summary.survey-select-input,
 
   #verify-button, #submit-survey {
     font-size: 2rem;
-  }
-
-  .proposal-cost {
-    font-size: 2rem;
-  }
-
-  .proposal-description {
-    line-height: 1.2;
-  }
-  .proposal-card-top-left > .proposal-checkbox {
-    width: 50px;
-    height: 25px;
   }
 
   p,
@@ -1137,9 +1118,6 @@ summary.survey-select-input,
     font-weight: normal;
   }
 
-  #home-page {
-    gap: 1rem;
-  }
 
   .home-header,
   .auth-page-header,
@@ -1157,6 +1135,30 @@ summary.survey-select-input,
   .secondary-emphasis {
     font-size: 2.5rem;
   }
+
+  /* Ballot page */
+  .proposal-cost {
+    font-size: 2rem;
+  }
+
+  .proposal-description {
+    line-height: 1.2;
+  }
+  .proposal-card-top-left > .proposal-checkbox {
+    width: 50px;
+    height: 25px;
+  }
+
+  /* FAQ page */
+  .faq-title {
+    font-size: 3rem;
+  }
+
+  .faq-question, .faq-answer {
+    font-size: 1.5rem;
+  }
+
+
 }
 
 /* Dark mode media query */
@@ -1235,4 +1237,16 @@ summary.survey-select-input,
     color: var(--iia-fog-grey);
   }
 
+  /* FAQ */
+  .faq-item {
+    color: white;
+    background: var(--iia-dark-blue);
+  }
+  .faq-answer {
+    background: var(--iia-callout-blue);
+  }
+
+  .faq-answer > a {
+    color: var(--iia-urban-pink-alt);
+  }
 }
