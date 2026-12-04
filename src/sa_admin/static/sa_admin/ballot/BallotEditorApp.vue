@@ -1242,7 +1242,7 @@ function onAllConflictsResolved() {
   showConflictModal.value = false;
   notification.value = {
     type: 'warning',
-    message: 'Loaded the latest repository state and reviewed conflicts. Click "Save All Changes" (or "Save Changes") to commit on top of HEAD.',
+    message: 'Done. Your editor now has the versions you picked. Click "Save All Changes" to publish them.',
   };
 }
 
