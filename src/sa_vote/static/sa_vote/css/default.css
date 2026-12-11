@@ -933,6 +933,9 @@ summary.survey-select-input,
 
   p,
   li,
+  span,
+  input,
+  label,
   .info-text {
     font-size: 1.25rem;
   }
@@ -992,11 +995,6 @@ summary.survey-select-input,
 
   #ballot-page {
     margin: 7vh 15vw 7vw 15vw;
-  }
-
-  label,
-  input {
-    font-size: 1.25rem;
   }
 
   #verify-button, #submit-survey {
