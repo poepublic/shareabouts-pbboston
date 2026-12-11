@@ -1217,9 +1217,9 @@ summary.survey-select-input,
   #app {
     background: linear-gradient(45deg, #E90055 0%, #0E0E30 50%, #0E0E30 100%);
   }
-
-  .info-text > a, p.a, p > a, li > a {
-    color: var(--iia-electric-purple-alt) !important;
+  
+  a.dark-mode-highlight {
+    color: var(--iia-electric-purple-alt);
     background: var(--iia-dark-blue);
   }
 
