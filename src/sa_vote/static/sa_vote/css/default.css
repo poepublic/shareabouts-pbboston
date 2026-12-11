@@ -206,7 +206,7 @@ li.menu-item > a {
 
 
 .menu .menu-item > a {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   padding: 0.5rem 1rem;
 }
 
@@ -214,6 +214,10 @@ li.menu-item > a {
 .home-header,
 .ballot-page-header {
   font-size: 1.75rem;
+}
+
+.pb-label, .btn-language__label {
+  color: var(--iia-dark-blue);
 }
 
 .vote-link {
@@ -807,13 +811,13 @@ details[open] summary.faq-question:after {
 }
 
 .share-preview-domain {
-  color: var(-iia-dark-blue);
+  color: var(--iia-dark-blue);
   font-size: 0.875rem;
   text-transform: uppercase;
 }
 
 .share-preview-description {
-  color: var(-iia-dark-blue);
+  color: var(--iia-dark-blue);
 }
 
 .share-buttons {
@@ -1011,6 +1015,12 @@ summary.survey-select-input,
     align-self: center;
   }
 
+  /* Header */
+  .menu .menu-item > a.btn-secondary {
+    color: var(--iia-dark-blue);
+  }
+  
+
   /* Auth */
   .voter-attestation-label {
     margin-bottom: 1rem !important;
@@ -1159,12 +1169,6 @@ summary.survey-select-input,
   input {
     font-size: 1.5rem;
   }
-  
-  .access .menu-item > a {
-    font-size: 1.25rem;
-    font-weight: normal;
-  }
-
 
   .home-header,
   .auth-page-header,
