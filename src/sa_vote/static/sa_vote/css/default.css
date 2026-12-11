@@ -693,18 +693,22 @@ details[open] summary.faq-question:after {
 }
 
 /* Success/survey page */
-
 .survey, .newsletter-signup, .share-promo {
   background: var(--iia-callout-blue);
   padding: 1rem;
   border-radius: 0.5rem;
 }
 
+.survey-page-headers {
+  font-size: 3rem;
+  color: white;
+}
+
 .survey-page {
   display: flex;
   flex-direction: column;
-  align-content: center;
-  justify-content: center;
+  align-items: center;
+  justify-items: center;
   gap: 3rem;
   position: relative;
   isolation: isolate;
@@ -752,10 +756,6 @@ details[open] summary.faq-question:after {
 .survey-submitted-message {
   text-align: center;
   font-weight: bold;
-}
-
-#survey-age-input {
-  width: fit-content;
 }
 
 /* Promotion screen */
@@ -984,8 +984,8 @@ summary.survey-select-input,
   #home-page,
   #faq-page,
   #privacy-page,
-  #terms-page,
-  #survey-page {
+  #survey-page,
+  #terms-page {
     padding: 3rem;
     margin-top: 7vh;
     margin-left: 15vw;
@@ -1072,9 +1072,11 @@ summary.survey-select-input,
   }
 
   /* Survey page */
-
-  .share-preview {
-    max-width: 40%;
+  .survey, .newsletter-signup, .share-promo {
+    width: 800px;
+    background: var(--iia-callout-blue);
+    padding: 1rem;
+    border-radius: 0.5rem;
   }
 }
 
