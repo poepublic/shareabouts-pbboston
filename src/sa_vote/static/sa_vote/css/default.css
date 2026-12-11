@@ -532,7 +532,7 @@ details[open]
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-content: center;
+  align-items: center;
 }
 
 .auth-step {
@@ -568,13 +568,13 @@ details[open]
 }
 
 .voter-attestation-list {
-  list-style-type: square;
+  list-style-type: disc;
   margin-bottom: 0;
-  padding-left: 1.25rem;
 }
 
 .voter-attestation-label {
-  font-weight: 600;
+  font-weight: normal;
+  text-transform: none;
   color: var(--iia-indigo-blue);
   margin: 0;
   padding: 0;
@@ -596,8 +596,7 @@ details[open]
 }
 
 #voter-neighborhood-input {
-  width: fit-content;
-  min-width: 40%;
+  width: 100%;
   border: none;
   margin-top: 0.2rem;
   margin-bottom: 1rem;
@@ -883,7 +882,6 @@ summary.survey-select-input,
 /* Tablet */
 @media (width >= 768px) {
   #home-page,
-  #auth-page,
   #faq-page,
   #privacy-page,
   #terms-page,
@@ -892,6 +890,13 @@ summary.survey-select-input,
     margin-top: 5vh;
     margin-left: 10vw;
     margin-right: 10vw;
+  }
+
+  #auth-page {
+    padding: 2rem;
+    margin-top: 5vh;
+    width: 450px;
+    margin-inline: auto;
   }
 
   /* Auth page */
@@ -933,7 +938,6 @@ summary.survey-select-input,
 
   p,
   li,
-  span,
   input,
   label,
   .info-text {
@@ -974,7 +978,6 @@ summary.survey-select-input,
 /* Desktop */
 @media (width >= 960px) {
   #home-page,
-  #auth-page,
   #faq-page,
   #privacy-page,
   #terms-page,
@@ -983,6 +986,12 @@ summary.survey-select-input,
     margin-top: 7vh;
     margin-left: 15vw;
     margin-right: 15vw;
+  }
+
+  #auth-page {
+    padding: 3rem;
+    margin-top: 7vh;
+    width: 550px;
   }
 
   .home-header,
@@ -1062,7 +1071,6 @@ summary.survey-select-input,
 /* Large screen */
 @media (width >= 1280px) {
   #home-page,
-  #auth-page,
   #faq-page,
   #privacy-page,
   #terms-page,
@@ -1074,9 +1082,11 @@ summary.survey-select-input,
   p,
   li,
   .info-text,
+  input, 
+  select,
   label,
   input {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
   }
 
   .home-header,
@@ -1113,7 +1123,6 @@ summary.survey-select-input,
 
 /* Super large screen */
 @media (width >= 2000px) {
-  #auth-page,
   #faq-page,
   #privacy-page,
   #terms-page,
