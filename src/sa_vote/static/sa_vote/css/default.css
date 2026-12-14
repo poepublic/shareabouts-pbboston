@@ -700,7 +700,7 @@ details[open] summary.faq-question:after {
 }
 
 .survey-page-headers {
-  font-size: 3rem;
+  font-size: 2rem;
   color: white;
 }
 
@@ -976,6 +976,12 @@ summary.survey-select-input,
   .vote-link {
     width: 100%;
     max-width: 45vw;
+  }
+
+  /* Survey */
+  .survey-page-headers {
+    font-size: 2.5rem;
+    color: white;
   }
 }
 
