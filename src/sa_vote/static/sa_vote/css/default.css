@@ -5,9 +5,13 @@
 #auth-page,
 #faq-page,
 #privacy-page,
-#terms-page,
-#survey-page {
+#terms-page {
   padding: 3rem;
+  margin-top: 5vh;
+}
+
+#survey-page {
+  padding: 2rem;
   margin-top: 5vh;
 }
 
