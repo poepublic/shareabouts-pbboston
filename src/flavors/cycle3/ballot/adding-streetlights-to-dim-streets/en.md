@@ -1,7 +1,7 @@
 ---
 image_alt: An image of a dark street with streetlights at night.
 language: en
-title: adding streetlights to dim streets
+title: brighten our streets: adding streetlights to dimly lit streets
 ---
 
-This project will add streetlights to dim streets. This will enhance safety and visibility at night.
+This project will add streetlights to dim streets. This will make our neighborhoods safer and easier to navigate at night.
