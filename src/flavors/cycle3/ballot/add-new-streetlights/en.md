@@ -1,7 +1,7 @@
 ---
 image_alt: Picture of streetlights on a street at night.
 language: en
-title: New lights on dim roads
+title: New lights on dim Streets
 ---
 
 Add new streetlights in dimly lit streets to improve safety and visibility at night.
