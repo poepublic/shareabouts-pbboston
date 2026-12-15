@@ -96,7 +96,9 @@ dialog {
 
 .yield-icon-header,
 .lock-icon-header,
-.bulb-icon-header {
+.bulb-icon-header,
+.faq-icon-header,
+.auth-icon-header {
   background-size: auto 5.5rem;
   background-repeat: no-repeat;
   background-position: center top;
@@ -107,15 +109,23 @@ dialog {
 }
 
 .yield-icon-header {
-  background-image: url("/static/img/other-graphics/CustomIcon_Yield_Green.svg");
+  background-image: url("/static/img/other-graphics/CustomIcon_Yield_Black.svg");
 }
 
 .lock-icon-header {
-  background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Green.svg");
+  background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Black.svg");
 }
 
 .bulb-icon-header {
-  background-image: url("/static/img/iia/ProcessIcon_01_Green.svg");
+  background-image: url("/static/img/iia/ProcessIcon_01_Black.svg");
+}
+
+.faq-icon-header {
+  background-image: url("/static/img/iia/ProcessIcon_02_Black.svg");
+}
+
+.auth-icon-header {
+  background-image: url("/static/img/iia/ProcessIcon_05_Black.svg");
 }
 
 .dialog-actions {
@@ -566,13 +576,6 @@ details[open]
   gap: 1rem;
   align-items: center;
   justify-items: center;
-}
-
-#auth-page img,
-#faq-page .success-icon {
-  width: 85px;
-  padding-bottom: 1rem;
-  margin: 0;
 }
 
 .voter-attestation-list {
@@ -1318,5 +1321,26 @@ summary.survey-select-input,
 
   .faq-answer > a {
     color: var(--iia-urban-pink-alt);
+  }
+
+  /* Header icons */
+  .yield-icon-header {
+    background-image: url("/static/img/other-graphics/CustomIcon_Yield_Green.svg");
+  }
+  
+  .lock-icon-header {
+    background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Green.svg");
+  }
+  
+  .bulb-icon-header {
+    background-image: url("/static/img/iia/ProcessIcon_01_Green.svg");
+  }
+
+  .faq-icon-header {
+    background-image: url("/static/img/iia/ProcessIcon_02_Green.svg");
+  }
+
+  .auth-icon-header {
+    background-image: url("/static/img/iia/ProcessIcon_05_Green.svg");
   }
 }
