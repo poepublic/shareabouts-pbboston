@@ -2,7 +2,6 @@
 image_alt: Una placa de dirección para unidades de vivienda contiguas en una calle
   densamente poblada con fachadas de ladrillo.
 language: es
-last_updated: '2026-09-30T04:18:28.090Z'
 title: 'Superando las dificultades: Asistencia para la estabilidad de la vivienda'
 ---
 

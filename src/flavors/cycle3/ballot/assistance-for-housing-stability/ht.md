@@ -1,7 +1,6 @@
 ---
 image_alt: Yon plak adrès pou inite lojman adjasan nan yon lari dans ak fasad brik.
 language: ht
-last_updated: '2026-09-30T04:18:43.211Z'
 title: 'Konble Diferans lan: Asistans pou Estabilite Lojman'
 ---
 

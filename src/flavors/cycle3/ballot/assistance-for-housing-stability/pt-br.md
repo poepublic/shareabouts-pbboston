@@ -2,7 +2,6 @@
 image_alt: Placa de identificação com o endereço de unidades residenciais adjacentes
   em uma rua densamente povoada com fachadas de tijolos.
 language: pt-br
-last_updated: '2026-09-30T04:19:07.165Z'
 title: 'Preenchendo a Lacuna: Assistência para a Estabilidade Habitacional'
 ---
 

@@ -1,7 +1,6 @@
 ---
 image_alt: 一条砖砌外墙密集的街道上，相邻住宅单元的地址牌
 language: zh-hans
-last_updated: '2026-09-30T04:18:46.625Z'
 title: 弥合差距：住房稳定援助
 ---
 

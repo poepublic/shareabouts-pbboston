@@ -2,7 +2,6 @@
 image_alt: Cinwaan loogu talagalay guryaha ku xiga ee ku yaal waddo cufan oo leben
   ah
 language: so
-last_updated: '2026-09-30T04:19:13.780Z'
 title: 'Buuxinta Farqiga: Kaalmada Xasiloonida Guryaha'
 ---
 

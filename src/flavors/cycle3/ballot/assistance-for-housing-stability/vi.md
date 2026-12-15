@@ -2,7 +2,6 @@
 image_alt: Tấm biển số nhà dành cho các căn hộ liền kề trên một con phố đông đúc,
   mặt tiền bằng gạch.
 language: vi
-last_updated: '2026-09-30T04:19:18.485Z'
 title: 'Thu hẹp khoảng cách: Hỗ trợ ổn định nhà ở'
 ---
 
