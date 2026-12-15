@@ -701,14 +701,14 @@ details[open] summary.faq-question:after {
 
 /* Success/survey page */
 .survey, .newsletter-signup, .share-promo {
-  background: var(--iia-callout-blue);
+  background: white;
   padding: 1rem;
   border-radius: 0.5rem;
 }
 
 .survey-page-headers {
   font-size: 2rem;
-  color: white;
+  color: var(--iia-dark-blue);
 }
 
 .survey-page {
@@ -878,6 +878,7 @@ summary.survey-select-input,
   appearance: none;
   -webkit-appearance: none;
   border: rgba(0, 0, 0, 0.1) solid 1px;
+  background-color: var(--iia-fog-grey);
 }
 
 .survey-race-options > li {
@@ -988,7 +989,6 @@ summary.survey-select-input,
   /* Survey */
   .survey-page-headers {
     font-size: 2.5rem;
-    color: white;
   }
 }
 
@@ -1087,7 +1087,6 @@ summary.survey-select-input,
   /* Survey page */
   .survey, .newsletter-signup, .share-promo {
     width: 800px;
-    background: var(--iia-callout-blue);
     padding: 1rem;
     border-radius: 0.5rem;
   }
@@ -1261,6 +1260,14 @@ summary.survey-select-input,
     color: var(--iia-fog-grey) !important;
   }
 
+  input.survey-text-input,
+  input.survey-number-input,
+  select.survey-select-input,
+  summary.survey-select-input,
+  #survey-race-other-input {
+    background-color: var(--iia-dark-blue);
+  }
+
   p, li, span, .info-text {
     color: var(--iia-fog-grey);
   }
@@ -1323,6 +1330,15 @@ summary.survey-select-input,
     color: var(--iia-urban-pink-alt);
   }
 
+  /* Survey */
+  .survey, .newsletter-signup, .share-promo {
+    background: var(--iia-callout-blue);
+  }
+
+  .survey-page-headers {
+    color: white;
+  }
+  
   /* Header icons */
   .yield-icon-header {
     background-image: url("/static/img/other-graphics/CustomIcon_Yield_Green.svg");
