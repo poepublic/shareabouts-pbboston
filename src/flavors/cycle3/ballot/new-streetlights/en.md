@@ -1,7 +1,7 @@
 ---
 image_alt: Image of a street with streetlights at night.
 language: en
-title: New streetlights
+title: Brighten our streets
 ---
 
-This project will add streetlights to dimly lit areas in Boston. This will make these areas safer and more visible at night.
+This project will add streetlights to dimly lit areas in Boston. This will enhance visibility and safety in our neighborhoods at night.
