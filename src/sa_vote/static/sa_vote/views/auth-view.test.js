@@ -1,0 +1,399 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const REPO_ROOT = path.resolve(process.cwd());
+const LIBS_DIR = path.join(REPO_ROOT, 'src/sa_web/static/libs');
+const TEMPLATES_DIR = path.join(REPO_ROOT, 'src/sa_vote/jstemplates/sa_vote');
+
+function loadVendorGlobal(filename) {
+  const code = fs.readFileSync(path.join(LIBS_DIR, filename), 'utf8');
+  // Run in the jsdom global context so UMD scripts attach to window
+  vm.runInThisContext(code, { filename });
+}
+
+function compileTemplate(relativePath) {
+  const source = fs.readFileSync(path.join(TEMPLATES_DIR, relativePath), 'utf8');
+  return globalThis.Handlebars.compile(source);
+}
+
+// Mock @strivacity/sdk-core before importing AuthView
+const mockHandleCallback = vi.fn();
+const mockStartSession = vi.fn();
+const mockSubmitForm = vi.fn();
+const mockLogin = vi.fn(() => ({
+  startSession: mockStartSession,
+  submitForm: mockSubmitForm,
+}));
+
+const mockFlow = {
+  login: mockLogin,
+  handleCallback: mockHandleCallback,
+  session: null,
+};
+
+const mockInitFlow = vi.fn(() => mockFlow);
+
+class MockFallbackError extends Error {
+  constructor(url, message = 'Fallback required') {
+    super(message);
+    this.name = 'FallbackError';
+    this.url = url instanceof URL ? url : new URL(url);
+  }
+}
+
+vi.mock('@strivacity/sdk-core', () => ({
+  initFlow: mockInitFlow,
+  FallbackError: MockFallbackError,
+}));
+
+// Load vendored runtime globals and Handlebars templates before importing app modules
+let AuthView;
+let Router;
+
+beforeAll(async () => {
+  loadVendorGlobal('jquery-1.10.2.js');
+  loadVendorGlobal('underscore.js');
+  loadVendorGlobal('backbone.js');
+  loadVendorGlobal('handlebars-v3.0.3.js');
+
+  globalThis.Handlebars.registerHelper('_', function (options) {
+    return options.fn(this);
+  });
+  globalThis.Handlebars.templates = {
+    'sa_vote/pages/auth': compileTemplate('pages/auth.html'),
+    'sa_vote/includes/auth-verify-code-404': compileTemplate('includes/auth-verify-code-404.html'),
+    'sa_vote/includes/auth-verify-code-400': compileTemplate('includes/auth-verify-code-400.html'),
+    'sa_vote/includes/auth-verify-code-429': compileTemplate('includes/auth-verify-code-429.html'),
+  };
+
+  globalThis.Shareabouts = {
+    bootstrapped: {
+      routePrefix: '/vote',
+      voterVerified: false,
+      verifyVoterCodeEndpoint: '/vote/verify-code',
+      strivacitySessionEndpoint: '/vote/auth/strivacity-session',
+      strivacity: {
+        issuer: 'https://strivacity-dev.boston.gov',
+        clientId: 'test-client-id',
+      },
+      neighborhoods: {
+        features: [
+          { properties: { name: 'Dorchester' } },
+          { properties: { name: 'East Boston' } },
+          { properties: { name: 'Roxbury' } },
+        ],
+      },
+    },
+    config: {
+      ballot: { max_selections: 5 },
+    },
+    Util: {
+      prefixRoute: (route) => `/vote${route}`,
+      log: vi.fn(),
+    },
+    PlaceModel: function () {},
+  };
+  globalThis.Shareabouts.PlaceModel.prototype = {};
+
+  ({ AuthView } = await import('./auth-view.js'));
+  ({ Router } = await import('../routes.js'));
+});
+
+function createMockApp() {
+  const voterData = new globalThis.Backbone.Model();
+  voterData.on('change', () => {
+    localStorage.setItem('voterData', JSON.stringify(voterData.toJSON()));
+  });
+
+  const navigate = vi.fn();
+  const app = {
+    voterData,
+    router: { navigate },
+    setVoterVerified: vi.fn((val) => {
+      globalThis.Shareabouts.bootstrapped.voterVerified = val;
+    }),
+  };
+  return { app, voterData, navigate };
+}
+
+function flushPromises() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+describe('sa_vote AuthView & Router validation tests (#240)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    mockFlow.session = null;
+    globalThis.Shareabouts.bootstrapped.voterVerified = false;
+    window.history.replaceState({}, '', '/vote/auth');
+    globalThis.fetch = vi.fn();
+    globalThis.alert = vi.fn();
+    document.body.innerHTML = '<dialog id="modal-popup"></dialog><div id="app"></div>';
+  });
+
+  it('registers auth, auth/request-link, auth/verify-code, and auth/callback routes (no request-code or entry)', () => {
+    const routes = Router.prototype.routes;
+    expect(routes['auth']).toBeDefined();
+    expect(routes['auth/request-link']).toBeDefined();
+    expect(routes['auth/verify-code']).toBeDefined();
+    expect(routes['auth/callback']).toBeDefined();
+    expect(routes['auth/request-code']).toBeUndefined();
+    expect(routes['auth/entry']).toBeUndefined();
+  });
+
+  it('/vote/auth saves attestation + required neighborhood to voterData and navigates to /auth/request-link', async () => {
+    const { app, voterData, navigate } = createMockApp();
+    const view = new AuthView({
+      app,
+      state: 'attesting',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+
+    const heading = view.el.querySelector('[data-state="attesting"] h1');
+    expect(heading?.textContent?.trim()).toBe('Confirm you can vote');
+
+    view.el.querySelector('#voter-attestation-checkbox').checked = true;
+    view.el.querySelector('#voter-neighborhood-input').value = 'Dorchester';
+    view.el.querySelector('form[data-state="attesting"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(voterData.get('has_confirmed_requirements')).toBe(true);
+    expect(voterData.get('neighborhood')).toBe('Dorchester');
+    expect(JSON.parse(localStorage.getItem('voterData'))).toMatchObject({
+      has_confirmed_requirements: true,
+      neighborhood: 'Dorchester',
+    });
+    expect(navigate).toHaveBeenCalledWith('/auth/request-link', { trigger: false });
+  });
+
+  it('redirects unattested visits to /vote/auth/request-link back to the attestation screen', () => {
+    const { app } = createMockApp();
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+
+    expect(view.currentState).toBe('attesting');
+    expect(view.el.querySelector('[data-state="attesting"]').classList.contains('auth-current-step')).toBe(true);
+  });
+
+  it('shows inline validation error on partial { hostedUrl, messages } patch from Strivacity identification submit', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'Roxbury' });
+
+    mockStartSession.mockResolvedValueOnce({
+      screen: 'identification',
+      hostedUrl: 'https://strivacity-dev.boston.gov/provider/flow?challenge=abc',
+      forms: [{ id: 'identifier', widgets: [{ id: 'identifier', type: 'input' }] }],
+    });
+    mockSubmitForm.mockResolvedValueOnce({
+      hostedUrl: 'https://strivacity-dev.boston.gov/provider/flow?challenge=abc',
+      messages: {
+        identifier: {
+          identifier: { type: 'error', text: 'Please enter a valid email address.' },
+        },
+      },
+    });
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    const emailInput = view.el.querySelector('#voter-email-input');
+    expect(emailInput).not.toBeNull();
+    emailInput.value = 'not-an-email';
+    view.el.querySelector('form[data-state="requesting_link"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(mockSubmitForm).toHaveBeenCalledWith('identifier', { identifier: 'not-an-email' });
+    expect(view.currentState).toBe('requesting_link');
+    expect(view.el.textContent).toContain('Please enter a valid email address.');
+    expect(view.el.querySelector('form[data-state="requesting_link"] button[type="submit"]').disabled).toBe(false);
+  });
+
+  it('displays OPB assistance copy (617-635-3061, City Hall) and link to /vote/auth/verify-code on /vote/auth/request-link', () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'East Boston' });
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', forms: [] });
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+
+    const step = view.el.querySelector('[data-state="requesting_link"]');
+    expect(step).not.toBeNull();
+    expect(step.textContent).toContain('617-635-3061');
+    expect(step.textContent).toContain('City Hall');
+    expect(step.textContent).toContain('Get one-time link email');
+    const codeLink = step.querySelector('a[href="/vote/auth/verify-code"]');
+    expect(codeLink).not.toBeNull();
+  });
+
+  it('redirects to hostedUrl when Strivacity throws FallbackError after valid email submission', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'Dorchester' });
+
+    const hostedUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=magic-wait';
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', hostedUrl, forms: [] });
+    mockSubmitForm.mockRejectedValueOnce(new MockFallbackError(hostedUrl));
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    const redirectSpy = vi.spyOn(view, '_redirectToHostedUrl').mockImplementation(() => {});
+    await flushPromises();
+
+    view.el.querySelector('#voter-email-input').value = 'resident@example.com';
+    view.el.querySelector('form[data-state="requesting_link"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(redirectSpy).toHaveBeenCalledWith(hostedUrl);
+  });
+
+  it('/vote/auth/callback completes PKCE exchange without local attestation and routes to /ballot when has_voted is false', async () => {
+    const { app, navigate } = createMockApp();
+    window.history.replaceState({}, '', '/vote/auth/callback?code=auth-code-123&state=state-xyz');
+    mockHandleCallback.mockImplementationOnce(async () => {
+      mockFlow.session = { id_token: 'mock-jwt-token' };
+    });
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ status: 'ok', has_voted: false, has_survey: false }),
+    });
+
+    new AuthView({
+      app,
+      state: 'callback',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    expect(mockHandleCallback).toHaveBeenCalledWith(window.location.href);
+    expect(globalThis.fetch).toHaveBeenCalledWith('/vote/auth/strivacity-session', expect.objectContaining({
+      method: 'POST',
+    }));
+    expect(app.setVoterVerified).toHaveBeenCalledWith(true);
+    expect(navigate).toHaveBeenCalledWith('/ballot', { trigger: true });
+  });
+
+  it('/vote/auth/callback also routes to /ballot when has_voted is true (consistent locked-ballot behavior)', async () => {
+    const { app, navigate } = createMockApp();
+    window.history.replaceState({}, '', '/vote/auth/callback?code=auth-code-456&state=state-xyz');
+    mockHandleCallback.mockImplementationOnce(async () => {
+      mockFlow.session = { id_token: 'mock-jwt-token' };
+    });
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ status: 'ok', has_voted: true, has_survey: false }),
+    });
+
+    new AuthView({
+      app,
+      state: 'callback',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    expect(app.setVoterVerified).toHaveBeenCalledWith(true);
+    expect(navigate).toHaveBeenCalledWith('/ballot', { trigger: true });
+  });
+
+  it('/vote/auth/callback shows recovery error UI and link to request a new link when backend returns 403', async () => {
+    const { app, navigate } = createMockApp();
+    window.history.replaceState({}, '', '/vote/auth/callback?code=expired&state=state-xyz');
+    mockHandleCallback.mockImplementationOnce(async () => {
+      mockFlow.session = { id_token: 'bad-jwt' };
+    });
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: 'Invalid or expired ID token' }),
+    });
+
+    const view = new AuthView({
+      app,
+      state: 'callback',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    expect(app.setVoterVerified).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    const callbackStep = view.el.querySelector('[data-state="callback"]');
+    expect(callbackStep).not.toBeNull();
+    expect(callbackStep.querySelector('a[href="/vote/auth/request-link"]')).not.toBeNull();
+  });
+
+  it('/vote/auth/verify-code renders without prior local attestation', () => {
+    const { app } = createMockApp();
+    const view = new AuthView({
+      app,
+      state: 'verifying_code',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+
+    expect(view.currentState).toBe('verifying_code');
+    expect(view.el.querySelector('[data-state="verifying_code"]').classList.contains('auth-current-step')).toBe(true);
+    const emailLink = view.el.querySelector('[data-state="verifying_code"] a[href="/vote/auth/request-link"]');
+    expect(emailLink).not.toBeNull();
+    expect(emailLink.textContent).toContain('Access the ballot with an email address instead');
+  });
+
+  it('/vote/auth/verify-code?code=VALID auto-submits the code and routes to /ballot as an attestation proxy', async () => {
+    const { app, navigate } = createMockApp();
+    window.history.replaceState({}, '', '/vote/auth/verify-code?code=7F4A9C');
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+    });
+
+    new AuthView({
+      app,
+      state: 'verifying_code',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    expect(globalThis.fetch).toHaveBeenCalledWith('/vote/verify-code', expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({ code: '7F4A9C' }),
+    }));
+    expect(app.setVoterVerified).toHaveBeenCalledWith(true);
+    expect(navigate).toHaveBeenCalledWith('/ballot', { trigger: true });
+  });
+
+  it('/vote/auth/verify-code?code=INVALID keeps voter unverified on verify-code with the code populated for correction', async () => {
+    const { app, navigate } = createMockApp();
+    window.history.replaceState({}, '', '/vote/auth/verify-code?code=BAD123');
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 404,
+      json: async () => ({ error: 'Invalid or expired code' }),
+    });
+
+    const view = new AuthView({
+      app,
+      state: 'verifying_code',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    expect(view.currentState).toBe('verifying_code');
+    expect(view.el.querySelector('#voter-code-input').value).toBe('BAD123');
+    expect(app.setVoterVerified).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});
