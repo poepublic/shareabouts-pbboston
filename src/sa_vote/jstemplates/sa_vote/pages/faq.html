@@ -1,10 +1,12 @@
 <div id="faq-page" class="faq-page">
-    <h1 class="faq-page-header">{{#_}}Frequently asked questions{{/_}}</h1>
-    <p>{{#_}}Not sure how voting works or want to learn more about this initiative? This guide will help get you started.{{/_}}</p>
-
+    <div class="faq-header-container">
+        <h1 class="faq-page-header page-header faq-icon-header">{{#_}}Frequently asked questions{{/_}}</h1>  
+    </div>
+    <p>{{#_}}Not sure how voting works or want to learn more about this initiative? This guide will help get you started.{{/_}}</p>  
+    
     {{#each faqs.sections}}
     <div class="faq-section">
-        <h1 class="faq-title scribble-text scribble-text-pink bigger-text">{{title}}</h1>
+        <h1 class="faq-title scribble-text scribble-text-pink">{{title}}</h1>
         {{#each questions}}
         <details class="faq-item">
             <summary class="faq-question">
@@ -15,6 +17,6 @@
         {{/each}}
     </div>
     {{/each}}
-    <span class="info-text">{{#_}}Ready to get started? <a href="/vote/ballot" data-internal="true">Read this year's ballot.</a>{{/_}}</span>
+    <span class="info-text">{{#_}}Ready to get started? <a href="/vote/ballot" data-internal="true" class="dark-mode-highlight">Read this year's ballot.</a>{{/_}}</span>
 
 </div>
