@@ -698,6 +698,7 @@ class VerifyCodeTestIntegrationTests(SimpleTestCase):
         self.assertIsNone(client.session.get('voter_id_hash'))
         self.assertIsNone(client.session.get('voter_verified'))
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_vote.views.send_verification_sms')
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_generate_and_verify_code_flow_via_urls(self, mock_get, mock_sms):

@@ -162,6 +162,9 @@ def generate_code(request: HttpRequestWithConfig) -> HttpResponse:
     - Returns 201 Created on success, 400 if already voted or missing phone number,
       502 on upstream/Twilio failure.
     """
+    if not getattr(settings, 'ENABLE_SMS_VOTER_CODES', False):
+        return JsonResponse({'error': 'SMS voter codes are disabled'}, status=404)
+
     if request.method != 'POST':
         return HttpResponse(status=405)
 
@@ -251,6 +254,7 @@ def verify_code(request: HttpRequestWithConfig) -> HttpResponse:
 
     request.session['voter_id_hash'] = id_hash
     request.session['voter_verified'] = True
+    request.session['voter_auth_method'] = 'manual_code'
     return HttpResponse(status=204)
 
 
@@ -283,11 +287,106 @@ def verify_code_test(request: HttpRequest) -> HttpResponse:
 def unverify(request: HttpRequest) -> HttpResponse:
     """
     A view to unverify a voter.
-    - Should remove the voter_id_hash and voter_verified from the session.
+    - Removes voter_id_hash, voter_verified, and voter_auth_method from the Django session
+      without logging out the browser's external Boston Home / Strivacity session.
     """
     request.session.pop('voter_id_hash', None)
     request.session.pop('voter_verified', None)
+    request.session.pop('voter_auth_method', None)
     return HttpResponse(status=204)
+
+
+def get_strivacity_jwks_uri(issuer: str) -> str:
+    """Resolve and cache the JWKS URI from Strivacity's OIDC discovery document."""
+    cache_key = f'strivacity_jwks_uri:{issuer}'
+    jwks_uri = cache.get(cache_key)
+    if jwks_uri:
+        return jwks_uri
+
+    import requests
+    discovery_url = f"{issuer.rstrip('/')}/.well-known/openid-configuration"
+    resp = requests.get(discovery_url, timeout=10)
+    resp.raise_for_status()
+    jwks_uri = resp.json()['jwks_uri']
+    cache.set(cache_key, jwks_uri, 3600)
+    return jwks_uri
+
+
+def verify_strivacity_id_token(id_token: str, issuer: str, client_id: str) -> dict:
+    """Verify a Strivacity RS256 OIDC ID token against the issuer's JWKS."""
+    import jwt
+    from jwt import PyJWKClient
+
+    jwks_uri = get_strivacity_jwks_uri(issuer)
+    jwk_client = PyJWKClient(jwks_uri)
+    signing_key = jwk_client.get_signing_key_from_jwt(id_token)
+    base_issuer = issuer.rstrip('/')
+    return jwt.decode(
+        id_token,
+        signing_key.key,
+        algorithms=['RS256'],
+        audience=client_id,
+        issuer=[base_issuer, f'{base_issuer}/'],
+        options={'require': ['exp', 'iss', 'aud', 'sub']},
+    )
+
+
+@ensure_csrf_cookie
+@require_POST
+@process_shareabouts_config
+def strivacity_session(request: HttpRequestWithConfig) -> HttpResponse:
+    """
+    Verify a Strivacity OIDC ID token and bridge it into the Django voter session.
+    Returns 200 with verified claims and ballot/survey status, or 403 if invalid.
+    """
+    issuer = getattr(settings, 'STRIVACITY_ISSUER', None)
+    client_id = getattr(settings, 'STRIVACITY_CLIENT_ID', None)
+    if not issuer or not client_id:
+        return JsonResponse({'error': 'Strivacity is not configured'}, status=500)
+
+    try:
+        body = json.loads(request.body.decode('utf-8')) if request.body else {}
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': 'Invalid JSON body'}, status=403)
+
+    id_token = body.get('id_token') if isinstance(body, dict) else None
+    if not id_token or not isinstance(id_token, str):
+        return JsonResponse({'error': 'Missing or invalid id_token'}, status=403)
+
+    try:
+        claims = verify_strivacity_id_token(id_token, issuer=issuer, client_id=client_id)
+    except Exception as exc:
+        logger.warning('Strivacity ID token verification failed: %s', exc)
+        return JsonResponse({'error': 'Invalid or expired ID token'}, status=403)
+
+    sub = claims['sub']
+    request.session['voter_id_hash'] = sub
+    request.session['voter_verified'] = True
+    request.session['voter_auth_method'] = 'strivacity'
+
+    has_voted = None
+    has_survey = None
+    ballotbox_key = settings.SHAREABOUTS.get('BALLOTBOX_KEY')
+    if ballotbox_key:
+        api = ShareaboutsApi(request.shareabouts_config, request, api_key=ballotbox_key)
+        try:
+            ballots = api.get('ballots', id_hash=sub)
+            has_voted = bool(ballots and len(ballots.get('results', [])) > 0)
+        except Exception as exc:
+            logger.warning('Failed to check ballot status for Strivacity session: %s', exc)
+
+        try:
+            surveys = api.get('surveys', id_hash=sub)
+            has_survey = bool(surveys and len(surveys.get('results', [])) > 0)
+        except Exception as exc:
+            logger.warning('Failed to check survey status for Strivacity session: %s', exc)
+
+    return JsonResponse({
+        'status': 'ok',
+        'claims': claims,
+        'has_voted': has_voted,
+        'has_survey': has_survey,
+    }, status=200)
 
 
 @ensure_csrf_cookie
@@ -436,9 +535,10 @@ def submit_survey(request: HttpRequestWithConfig) -> HttpResponse:
     except Exception as exc:
         return JsonResponse({'error': 'Failed to submit survey to upstream server', 'details': str(exc)}, status=502)
 
-    # Invalidate voter session
+    # Invalidate voter session without touching external IdP session
     request.session.pop('voter_id_hash', None)
     request.session.pop('voter_verified', None)
+    request.session.pop('voter_auth_method', None)
     return JsonResponse({'status': 'success', 'message': 'Survey submitted successfully'}, status=201)
 
 
@@ -536,6 +636,12 @@ def index(request, frontend_path=None):
 
                # Site root useful for automatic translation
                'site_root': settings.SITE_ROOT,
+
+               # Boston Home (Strivacity) OIDC config for Native Journey auth
+               'strivacity_config': {
+                   'issuer': getattr(settings, 'STRIVACITY_ISSUER', None),
+                   'clientId': getattr(settings, 'STRIVACITY_CLIENT_ID', None),
+               },
                }
 
     return api.respond_with_session_cookie(render(request, 'sa_vote/index.html', context))

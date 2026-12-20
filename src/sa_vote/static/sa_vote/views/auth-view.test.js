@@ -131,6 +131,8 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     window.history.replaceState({}, '', '/vote/auth');
     globalThis.fetch = vi.fn();
     globalThis.alert = vi.fn();
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    HTMLDialogElement.prototype.close = vi.fn();
     document.body.innerHTML = '<dialog id="modal-popup"></dialog><div id="app"></div>';
   });
 
