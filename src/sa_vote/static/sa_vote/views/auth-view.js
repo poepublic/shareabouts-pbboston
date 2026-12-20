@@ -1,6 +1,11 @@
 import { FallbackError, initFlow } from '@strivacity/sdk-core';
 import { showModalPopup } from './modal-popup-view';
 
+/**
+ * Extracts OAuth callback parameters (e.g., `code`, `state`, `error`) from the
+ * redirect URL so `@strivacity/sdk-core` can validate state and exchange the
+ * authorization code without assuming a specific response mode.
+ */
 function parseCallbackParams(url, responseMode = 'query') {
   const parsed = new URL(url, window.location.origin);
   const rawParams = responseMode === 'fragment'
@@ -9,6 +14,11 @@ function parseCallbackParams(url, responseMode = 'query') {
   return Object.fromEntries(rawParams.entries());
 }
 
+/**
+ * Pulls the first user-visible error message from a Strivacity screen state.
+ * Strivacity can return global errors or field-level validation errors inside
+ * `messages` even on partial HTTP 400 patches that omit `screen` and `forms`.
+ */
 function extractStrivacityErrorMessage(state) {
   const messages = state?.messages;
   if (!messages) return null;
@@ -28,6 +38,18 @@ function extractStrivacityErrorMessage(state) {
   return null;
 }
 
+/**
+ * Coordinates the voting authentication flow across four unverified states:
+ * - `attesting`: requires eligibility confirmation and a Boston neighborhood
+ *   (deliberate friction so residents confirm they live in Boston proper).
+ * - `requesting_link`: collects email via Strivacity Native Journey and hands
+ *   off to Strivacity's hosted UI for magic-link waiting/polling.
+ * - `verifying_code`: accepts manual OPB voter codes (including `?code=` URLs)
+ *   without requiring prior local attestation.
+ * - `callback`: completes the OAuth PKCE return from Strivacity and bridges
+ *   the verified ID token into our Django session without requiring prior
+ *   local attestation.
+ */
 export const AuthView = Backbone.View.extend({
   events: {
     'change input,select,textarea': 'clearValidityReport',
@@ -38,13 +60,6 @@ export const AuthView = Backbone.View.extend({
 
   initialize: function (options) {
     this.app = options.app;
-
-    // Possible states:
-    // 'attesting' - eligibility attestation + required neighborhood selection
-    // 'requesting_link' - email entry via Strivacity Native Journey (requires attestation)
-    // 'verifying_code' - manual voter support code entry or ?code= auto-submit (no attestation required)
-    // 'callback' - OAuth PKCE callback exchange + Django session bridge (no attestation required)
-    // 'verified' - voter has already verified
     this.currentState = options.state || 'attesting';
     this.strivacityFlow = null;
     this.strivacityHandler = null;
@@ -147,6 +162,10 @@ export const AuthView = Backbone.View.extend({
     }
   },
 
+  /**
+   * Returns true only when the voter has both confirmed eligibility and chosen
+   * a Boston neighborhood in local state.
+   */
   _hasCompletedAttestation: function () {
     return Boolean(
       this.app.voterData.get('has_confirmed_requirements') &&
@@ -167,10 +186,23 @@ export const AuthView = Backbone.View.extend({
     }
   },
 
+  /**
+   * Reads a translated message rendered into the Handlebars template via
+   * `data-*` attributes so user-facing fallback strings stay translatable.
+   */
+  _getTemplateMessage: function (selector, datasetKey) {
+    const el = this.el.querySelector(selector);
+    return el?.dataset?.[datasetKey] || '';
+  },
+
+  /**
+   * Instantiates the Strivacity SDK in client native mode using the OIDC
+   * settings bootstrapped from Django so PKCE state stays in this browser.
+   */
   _initStrivacitySdk: function () {
     const cfg = Shareabouts.bootstrapped.strivacity || {};
     if (!cfg.issuer || !cfg.clientId) {
-      throw new Error('Strivacity is not configured. Please try again later or call the Office of Participatory Budgeting at 617-635-3061.');
+      throw new Error(this._getTemplateMessage('#auth-email-error', 'errorNotConfigured'));
     }
 
     const callbackPath = Shareabouts.Util.prefixRoute('/auth/callback');
@@ -188,6 +220,10 @@ export const AuthView = Backbone.View.extend({
     });
   },
 
+  /**
+   * Hands navigation off to Strivacity's hosted UI (e.g., for magic-link
+   * waiting/polling, which is not exposed through the Journey Flow API).
+   */
   _redirectToHostedUrl: function (url) {
     window.location.assign(url);
   },
@@ -216,6 +252,11 @@ export const AuthView = Backbone.View.extend({
     if (actionsEl) actionsEl.hidden = false;
   },
 
+  /**
+   * Starts (or reuses) a Strivacity native login session before the voter
+   * submits their email so PKCE state is already persisted in `localStorage`.
+   * Memoizing the promise prevents duplicate session starts on re-renders.
+   */
   _ensureStrivacitySession: function () {
     if (this._strivacitySessionPromise) {
       return this._strivacitySessionPromise;
@@ -228,9 +269,7 @@ export const AuthView = Backbone.View.extend({
         const state = await this.strivacityHandler.startSession();
 
         if (this.strivacityFlow?.session?.id_token) {
-          await this._bridgeDjangoSession();
-          this.app.setVoterVerified(true);
-          this.app.router.navigate('/ballot', { trigger: true });
+          await this._finishStrivacityVerification();
           return null;
         }
         return state;
@@ -240,7 +279,7 @@ export const AuthView = Backbone.View.extend({
           this._redirectToHostedUrl(err.url.toString());
           return null;
         }
-        this._setEmailError(err?.message || 'We couldn\'t connect to Boston Home right now. Please try again.');
+        this._setEmailError(err?.message || this._getTemplateMessage('#auth-email-error', 'errorConnect'));
         return null;
       }
     })();
@@ -248,10 +287,14 @@ export const AuthView = Backbone.View.extend({
     return this._strivacitySessionPromise;
   },
 
+  /**
+   * Sends Strivacity's ID token to Django so the server cryptographically
+   * verifies the JWT against JWKS before creating our application session.
+   */
   _bridgeDjangoSession: async function () {
     const idToken = this.strivacityFlow?.session?.id_token;
     if (!idToken) {
-      throw new Error('We couldn\'t confirm your email verification. Please request a new one-time link.');
+      throw new Error(this._getTemplateMessage('#auth-callback-error', 'errorMissingToken'));
     }
 
     const response = await fetch(Shareabouts.bootstrapped.strivacitySessionEndpoint, {
@@ -264,26 +307,43 @@ export const AuthView = Backbone.View.extend({
 
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(payload.error || 'We couldn\'t verify your session. Please request a new one-time link.');
+      throw new Error(payload.error || this._getTemplateMessage('#auth-callback-error', 'errorSessionFailed'));
     }
 
     return payload;
   },
 
+  /**
+   * Bridges a completed Strivacity ID token into our Django session, marks
+   * the client verified, and sends the voter to the ballot (where repeat
+   * voters see the locked-ballot state consistently across all auth methods).
+   */
+  _finishStrivacityVerification: async function () {
+    await this._bridgeDjangoSession();
+    this.app.setVoterVerified(true);
+    this.app.router.navigate('/ballot', { trigger: true });
+  },
+
+  /**
+   * Completes the OAuth PKCE code exchange when Strivacity redirects back to
+   * `/vote/auth/callback` and surfaces recovery UI if verification fails.
+   */
   _completeStrivacityCallback: async function () {
     try {
       this.strivacityFlow = this._initStrivacitySdk();
       await this.strivacityFlow.handleCallback(window.location.href);
-      await this._bridgeDjangoSession();
-      this.app.setVoterVerified(true);
-      this.app.router.navigate('/ballot', { trigger: true });
+      await this._finishStrivacityVerification();
     } catch (err) {
       this._setCallbackError(
-        err?.message || 'This one-time link couldn\'t be verified. Please request a new one-time link.'
+        err?.message || this._getTemplateMessage('#auth-callback-error', 'errorCallbackFailed')
       );
     }
   },
 
+  /**
+   * Supports one-tap voter support SMS links (`/vote/auth/verify-code?code=...`)
+   * by populating the code input and submitting it automatically once per view.
+   */
   _maybeAutoSubmitCodeFromQuery: function () {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
@@ -323,6 +383,12 @@ export const AuthView = Backbone.View.extend({
     }
   },
 
+  /**
+   * Submits the voter's email to Strivacity's `identifier` form. Keeps the
+   * voter on this screen for inline validation errors (including HTTP 400
+   * partial patches) and otherwise hands off to `hostedUrl` for magic-link
+   * polling or finishes immediately if an active SSO session minted a token.
+   */
   _submitEmailForLink: async function () {
     const submitButtons = this.el.querySelectorAll('form[data-state="requesting_link"] button[type="submit"]');
     submitButtons.forEach((button) => { button.disabled = true; });
@@ -342,14 +408,12 @@ export const AuthView = Backbone.View.extend({
 
       // Immediate SSO completion (e.g., active Strivacity session with finalizeUrl)
       if (this.strivacityFlow?.session?.id_token) {
-        await this._bridgeDjangoSession();
-        this.app.setVoterVerified(true);
-        this.app.router.navigate('/ballot', { trigger: true });
+        await this._finishStrivacityVerification();
         return;
       }
 
-      // Strivacity HTTP 400 validation errors return partial patches ({ hostedUrl, messages })
-      // without repeating screen/forms — always keep the voter on this screen and show inline error.
+      // Check validation messages before hostedUrl because HTTP 400 patches
+      // return both `{ hostedUrl, messages }` without repeating screen/forms.
       const errorMessage = extractStrivacityErrorMessage(nextState);
       if (errorMessage) {
         this._setEmailError(errorMessage);
@@ -366,12 +430,16 @@ export const AuthView = Backbone.View.extend({
         this._redirectToHostedUrl(err.url.toString());
         return;
       }
-      this._setEmailError(err?.message || 'Something went wrong while sending your one-time link. Please try again.');
+      this._setEmailError(err?.message || this._getTemplateMessage('#auth-email-error', 'errorSendFailed'));
     } finally {
       submitButtons.forEach((button) => { button.disabled = false; });
     }
   },
 
+  /**
+   * Verifies a manual OPB voter code against Django and navigates to `/ballot`
+   * on success, treating the valid code as an eligibility attestation proxy.
+   */
   _advanceToBallot: async function () {
     const submitButtons = this.el.querySelectorAll('form[data-state="verifying_code"] button[type="submit"]');
     submitButtons.forEach((button) => { button.disabled = true; });
@@ -401,7 +469,7 @@ export const AuthView = Backbone.View.extend({
         const data = await response.json();
         showModalPopup({ content: Handlebars.templates['sa_vote/includes/auth-verify-code-429'](data) });
       } else {
-        alert('An unexpected error occurred. Please try again.');
+        alert(this._getTemplateMessage('#verify-code-button', 'errorUnexpected'));
       }
     } finally {
       submitButtons.forEach((button) => { button.disabled = false; });

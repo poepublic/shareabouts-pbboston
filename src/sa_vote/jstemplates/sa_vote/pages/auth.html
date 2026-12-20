@@ -70,7 +70,10 @@
             <label for="voter-email-input" class="secondary-emphasis">{{#_}}Enter your email address to get a one-time link:{{/_}}</label>
             <p>{{#_}}We'll email you a one-time link that opens your ballot. We verify voters through Boston Home, the City's resident account system.{{/_}}</p>
             <input type="email" id="voter-email-input" autocomplete="email" required data-validation-message="{{#_}}You must provide a valid email address to receive a one-time link{{/_}}" />
-            <p id="auth-email-error" class="auth-inline-error" role="alert" hidden></p>
+            <p id="auth-email-error" class="auth-inline-error" role="alert" hidden
+                data-error-not-configured="{{#_}}Boston Home verification isn't available right now. Please try again later or call the Office of Participatory Budgeting at 617-635-3061.{{/_}}"
+                data-error-connect="{{#_}}We couldn't connect to Boston Home right now. Please try again.{{/_}}"
+                data-error-send-failed="{{#_}}Something went wrong while sending your one-time link. Please try again.{{/_}}"></p>
 
             <p>{{#_}}<a href="/vote/privacy" target="_blank">Read how we protect your information in our privacy policy.</a>{{/_}}</p>
         </div>
@@ -103,7 +106,8 @@
         </div>
 
         <div class="auth-bottom-container">
-            <button id="verify-code-button" class="button button-primary" type="submit">
+            <button id="verify-code-button" class="button button-primary" type="submit"
+                data-error-unexpected="{{#_}}An unexpected error occurred. Please try again.{{/_}}">
                 <span class="enabled-label">{{#_}}Verify code and open ballot{{/_}}</span>
                 <span class="disabled-label">{{#_}}Verifying...{{/_}}</span>
             </button>
@@ -119,7 +123,10 @@
         </header>
 
         <p id="auth-callback-status">{{#_}}Confirming your email verification with the City of Boston.{{/_}}</p>
-        <p id="auth-callback-error" class="auth-inline-error" role="alert" hidden></p>
+        <p id="auth-callback-error" class="auth-inline-error" role="alert" hidden
+            data-error-missing-token="{{#_}}We couldn't confirm your email verification. Please request a new one-time link.{{/_}}"
+            data-error-session-failed="{{#_}}We couldn't verify your session. Please request a new one-time link.{{/_}}"
+            data-error-callback-failed="{{#_}}This one-time link couldn't be verified. Please request a new one-time link.{{/_}}"></p>
 
         <div id="auth-callback-actions" class="auth-bottom-container" hidden>
             <a data-internal="true" href="/vote/auth/request-link" class="button button-primary">{{#_}}Get a new one-time link{{/_}}</a>
