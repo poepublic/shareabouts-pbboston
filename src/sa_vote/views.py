@@ -36,27 +36,37 @@ def generate_voter_code() -> str:
     return os.urandom(3).hex()
 
 
-def hash_voter_id(voter_id: str) -> str:
+def hash_pii_voter_id(pii_value: str) -> str:
     """
-    Hash the voter ID using SHA-256 and return the hexadecimal digest.
+    Hash a PII-bearing identifier (e.g., phone number or email address) using
+    SHA-256 and return the hexadecimal digest for use as a `voter_id`.
+
+    Any `voter_id` derived from personally identifiable information MUST be
+    one-way hashed before being cached, stored in the session, or persisted
+    upstream. Opaque non-PII identifiers (such as Strivacity `sub` UUIDs or
+    randomly generated UUIDs) should be used directly as `voter_id` without
+    hashing.
     """
-    return sha256(voter_id.encode('utf-8')).hexdigest()
+    return sha256(pii_value.encode('utf-8')).hexdigest()
 
 
-def map_voter_code_to_id(id_hash: str, ttl: int) -> str:
+def map_voter_code_to_id(voter_id: str, ttl: int) -> str:
     """
-    Cache the voter code with a specified TTL (time-to-live).
+    Cache the voter code mapped to `voter_id` with a specified TTL (time-to-live).
     Returns the generated code.
+
+    If `voter_id` would otherwise contain PII (e.g., a phone number or email
+    address), callers MUST hash it first with `hash_pii_voter_id()`.
     """
     code = generate_voter_code()
-    cache.set(f'voter_code:{code}', id_hash, ttl)
+    cache.set(f'voter_code:{code}', voter_id, ttl)
     return code
 
 
 def get_mapped_voter_id(code: str) -> str | None:
     """
-    Retrieve the cached voter ID hash for the given voter code.
-    Returns the ID hash if found, otherwise None.
+    Retrieve the cached `voter_id` for the given voter code.
+    Returns the `voter_id` if found, otherwise None.
     """
     return cache.get(f'voter_code:{code}')
 
@@ -174,7 +184,8 @@ def generate_code(request: HttpRequestWithConfig) -> HttpResponse:
         return JsonResponse({'error': str(exc)}, status=400)
 
     normalized_phone = normalize_phone_number(country_code, str(phone_number))
-    id_hash = hash_voter_id(normalized_phone)
+    # Phone numbers are PII, so hash them before using them as a voter_id.
+    voter_id = hash_pii_voter_id(normalized_phone)
 
     ballotbox_key = settings.SHAREABOUTS.get('BALLOTBOX_KEY')
     if not ballotbox_key:
@@ -183,7 +194,7 @@ def generate_code(request: HttpRequestWithConfig) -> HttpResponse:
     config = request.shareabouts_config
     api = ShareaboutsApi(config, request, api_key=ballotbox_key)
     try:
-        existing = api.get('ballots', id_hash=id_hash)
+        existing = api.get('ballots', voter_id=voter_id)
     except:
         logger.exception('Failed to query API server')
         return JsonResponse({
@@ -204,7 +215,7 @@ def generate_code(request: HttpRequestWithConfig) -> HttpResponse:
             'phone_number': normalized_phone,
         }, status=403)
 
-    code = map_voter_code_to_id(id_hash, VOTER_CODE_TTL_SECONDS)
+    code = map_voter_code_to_id(voter_id, VOTER_CODE_TTL_SECONDS)
 
     try:
         send_verification_sms(normalized_phone, code)
@@ -230,7 +241,7 @@ def admin_generate_code(request: HttpRequestWithConfig, *args, **kwargs) -> Http
 def verify_code(request: HttpRequestWithConfig) -> HttpResponse:
     """
     A view to verify a voter code. Accepts code via POST. If code is valid
-    should set the voter_id_hash and voter_verified in the session and return a
+    should set voter_id and voter_verified in the session and return a
     204 response. If code is invalid should return a 404.
     """
     if request.method != 'POST':
@@ -243,16 +254,15 @@ def verify_code(request: HttpRequestWithConfig) -> HttpResponse:
 
     # If a skeleton code is provided, it can be used indefinitely.
     if code == request.shareabouts_config.get('app', {}).get('skeleton_code'):
-        # Generate a uuid hash.
+        # Random UUIDs contain no PII, so use directly as voter_id without hashing.
         voter_id = str(uuid.uuid4())
-        id_hash = hash_voter_id(voter_id)
     else:
-        id_hash = get_mapped_voter_id(code)
+        voter_id = get_mapped_voter_id(code)
 
-    if not id_hash:
+    if not voter_id:
         return JsonResponse({'error': 'Invalid or expired code'}, status=404)
 
-    request.session['voter_id_hash'] = id_hash
+    request.session['voter_id'] = voter_id
     request.session['voter_verified'] = True
     request.session['voter_auth_method'] = 'manual_code'
     return HttpResponse(status=204)
@@ -275,9 +285,9 @@ def verify_code_test(request: HttpRequest) -> HttpResponse:
     if code is None:
         return JsonResponse({'error': 'Missing "code" parameter'}, status=400)
     elif code == '123456':
-        fake_id = normalize_phone_number('1', '555-123-4567')
-        fake_id_hash = sha256(fake_id.encode('utf-8')).hexdigest()
-        request.session['voter_id_hash'] = fake_id_hash
+        fake_phone = normalize_phone_number('1', '555-123-4567')
+        # Hash phone number since it is PII.
+        request.session['voter_id'] = hash_pii_voter_id(fake_phone)
         request.session['voter_verified'] = True
         return HttpResponse(status=204)
     else:
@@ -287,10 +297,10 @@ def verify_code_test(request: HttpRequest) -> HttpResponse:
 def unverify(request: HttpRequest) -> HttpResponse:
     """
     A view to unverify a voter.
-    - Removes voter_id_hash, voter_verified, and voter_auth_method from the Django session
+    - Removes voter_id, voter_verified, and voter_auth_method from the Django session
       without logging out the browser's external Boston Home / Strivacity session.
     """
-    request.session.pop('voter_id_hash', None)
+    request.session.pop('voter_id', None)
     request.session.pop('voter_verified', None)
     request.session.pop('voter_auth_method', None)
     return HttpResponse(status=204)
@@ -359,8 +369,9 @@ def strivacity_session(request: HttpRequestWithConfig) -> HttpResponse:
         logger.warning('Strivacity ID token verification failed: %s', exc)
         return JsonResponse({'error': 'Invalid or expired ID token'}, status=403)
 
-    sub = claims['sub']
-    request.session['voter_id_hash'] = sub
+    # Strivacity's `sub` is an opaque non-PII UUID, so use it directly as voter_id.
+    voter_id = claims['sub']
+    request.session['voter_id'] = voter_id
     request.session['voter_verified'] = True
     request.session['voter_auth_method'] = 'strivacity'
 
@@ -370,13 +381,13 @@ def strivacity_session(request: HttpRequestWithConfig) -> HttpResponse:
     if ballotbox_key:
         api = ShareaboutsApi(request.shareabouts_config, request, api_key=ballotbox_key)
         try:
-            ballots = api.get('ballots', id_hash=sub)
+            ballots = api.get('ballots', voter_id=voter_id)
             has_voted = bool(ballots and len(ballots.get('results', [])) > 0)
         except Exception as exc:
             logger.warning('Failed to check ballot status for Strivacity session: %s', exc)
 
         try:
-            surveys = api.get('surveys', id_hash=sub)
+            surveys = api.get('surveys', voter_id=voter_id)
             has_survey = bool(surveys and len(surveys.get('results', [])) > 0)
         except Exception as exc:
             logger.warning('Failed to check survey status for Strivacity session: %s', exc)
@@ -397,7 +408,7 @@ def strivacity_session(request: HttpRequestWithConfig) -> HttpResponse:
 def submit_ballot(request: HttpRequestWithConfig) -> HttpResponse:
     """
     Submit a voter's ballot choices.
-    Requires an active verified session (voter_verified=True, voter_id_hash present).
+    Requires an active verified session (voter_verified=True, voter_id present).
     Validates proposals (1-5 valid slugs), checks for upstream duplicates, and
     posts anonymous ballot data to the ballot box place.
     """
@@ -428,11 +439,11 @@ def submit_ballot(request: HttpRequestWithConfig) -> HttpResponse:
     if not ballotbox_id or not ballotbox_key:
         return JsonResponse({'error': 'Ballot submission is not configured properly'}, status=500)
 
-    voter_id_hash = request.session['voter_id_hash']
+    voter_id = request.session['voter_id']
     api = ShareaboutsApi(request.shareabouts_config, request, api_key=ballotbox_key)
 
     try:
-        ballots = api.get('ballots', id_hash=voter_id_hash)
+        ballots = api.get('ballots', voter_id=voter_id)
     except Exception as exc:
         return JsonResponse({'error': f'Failed to query API server: {exc}'}, status=502)
 
@@ -447,7 +458,7 @@ def submit_ballot(request: HttpRequestWithConfig) -> HttpResponse:
 
     lang = get_language() or 'en'
     payload = {
-        'id_hash': voter_id_hash,
+        'voter_id': voter_id,
         'lang': lang,
         'anonymous_proposals': proposals,
     }
@@ -467,14 +478,14 @@ def submit_ballot(request: HttpRequestWithConfig) -> HttpResponse:
 def check_ballot(request: HttpRequestWithConfig) -> HttpResponse:
     """
     Retrieve whether there is an existing ballot for the current voter.
-    Requires an active verified session (voter_verified=True, voter_id_hash present).
+    Requires an active verified session (voter_verified=True, voter_id present).
     """
-    voter_id_hash = request.session['voter_id_hash']
+    voter_id = request.session['voter_id']
     ballotbox_key = settings.SHAREABOUTS.get('BALLOTBOX_KEY')
     api = ShareaboutsApi(request.shareabouts_config, request, api_key=ballotbox_key)
 
     try:
-        ballots = api.get('ballots', id_hash=voter_id_hash)
+        ballots = api.get('ballots', voter_id=voter_id)
     except Exception as exc:
         return JsonResponse({'error': f'Failed to query API server: {exc}'}, status=502)
 
@@ -494,7 +505,7 @@ def check_ballot(request: HttpRequestWithConfig) -> HttpResponse:
 def submit_survey(request: HttpRequestWithConfig) -> HttpResponse:
     """
     Submit a voter's demographic survey answers.
-    Requires an active verified session (voter_verified=True, voter_id_hash present).
+    Requires an active verified session (voter_verified=True, voter_id present).
     Transforms incoming keys to anonymous_<key>, checks for upstream duplicates,
     posts anonymous survey data to the ballot box place, and invalidates session.
     """
@@ -512,11 +523,11 @@ def submit_survey(request: HttpRequestWithConfig) -> HttpResponse:
     if not ballotbox_id or not ballotbox_key:
         return JsonResponse({'error': 'Survey submission is not configured properly'}, status=500)
 
-    voter_id_hash = request.session['voter_id_hash']
+    voter_id = request.session['voter_id']
     api = ShareaboutsApi(request.shareabouts_config, request, api_key=ballotbox_key)
 
     try:
-        surveys = api.get('surveys', id_hash=voter_id_hash)
+        surveys = api.get('surveys', voter_id=voter_id)
     except Exception as exc:
         return JsonResponse({'error': f'Failed to query API server: {exc}'}, status=502)
 
@@ -526,7 +537,7 @@ def submit_survey(request: HttpRequestWithConfig) -> HttpResponse:
     lang = get_language() or 'en'
     payload = {
         **body,
-        'id_hash': voter_id_hash,
+        'voter_id': voter_id,
         'lang': lang,
     }
 
@@ -536,7 +547,7 @@ def submit_survey(request: HttpRequestWithConfig) -> HttpResponse:
         return JsonResponse({'error': 'Failed to submit survey to upstream server', 'details': str(exc)}, status=502)
 
     # Invalidate voter session without touching external IdP session
-    request.session.pop('voter_id_hash', None)
+    request.session.pop('voter_id', None)
     request.session.pop('voter_verified', None)
     request.session.pop('voter_auth_method', None)
     return JsonResponse({'status': 'success', 'message': 'Survey submitted successfully'}, status=201)
@@ -547,11 +558,11 @@ def submit_survey(request: HttpRequestWithConfig) -> HttpResponse:
 @apply_language
 @process_shareabouts_config
 def check_survey(request: HttpRequestWithConfig) -> HttpResponse:
-    voter_id_hash = request.session['voter_id_hash']
+    voter_id = request.session['voter_id']
     api = ShareaboutsApi(request.shareabouts_config, request, api_key=settings.SHAREABOUTS.get('BALLOTBOX_KEY'))
 
     try:
-        surveys = api.get('surveys', id_hash=voter_id_hash)
+        surveys = api.get('surveys', voter_id=voter_id)
     except Exception as exc:
         return JsonResponse({'error': f'Failed to query API server: {exc}'}, status=502)
 

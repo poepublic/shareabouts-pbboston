@@ -19,7 +19,7 @@ import yaml
 
 from sa_util.config import get_shareabouts_config
 from sa_util.api import ShareaboutsApi
-from sa_vote.views import hash_voter_id, map_voter_code_to_id, ADMIN_CODE_TTL_SECONDS
+from sa_vote.views import map_voter_code_to_id, ADMIN_CODE_TTL_SECONDS
 from .github import GitHubContentManager, GitConflictError
 from .translation import GoogleTranslationService
 
@@ -124,23 +124,23 @@ def admin_generate_code(request, config, api):
     """
     A view for administrators to generate a voter code with a 7-day TTL.
     - Requires an authenticated user belonging to the configured voter_support_group.
-    - Generates a UUID to represent the voter and hashes it.
-    - Stores the code mapped to id_hash with a 7-day TTL in cache.
-    - Returns HTTP 201 Created with { status, code, id_hash, expires_at }.
+    - Generates a random UUID string to represent the voter (no PII, so no hashing).
+    - Stores the code mapped to voter_id with a 7-day TTL in cache.
+    - Returns HTTP 201 Created with { status, code, voter_id, expires_at }.
     """
     if request.method != 'POST':
         return HttpResponseNotAllowed(['POST'])
 
-    voter_uuid = str(uuid.uuid4())
-    id_hash = hash_voter_id(voter_uuid)
+    # Random UUIDs contain no PII, so use directly as voter_id without hashing.
+    voter_id = str(uuid.uuid4())
 
-    code = map_voter_code_to_id(id_hash, ADMIN_CODE_TTL_SECONDS)
+    code = map_voter_code_to_id(voter_id, ADMIN_CODE_TTL_SECONDS)
     expires_at = timezone.now() + timedelta(seconds=ADMIN_CODE_TTL_SECONDS)
 
     return JsonResponse({
         'status': 'success',
         'code': code,
-        'id_hash': id_hash,
+        'voter_id': voter_id,
         'expires_at': expires_at.isoformat(),
     }, status=201)
 

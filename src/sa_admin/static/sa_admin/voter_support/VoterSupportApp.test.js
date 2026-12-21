@@ -17,7 +17,7 @@ describe('VoterSupportApp (#240)', () => {
       json: async () => ({
         status: 'success',
         code: '7f4a9c',
-        id_hash: 'abc123',
+        voter_id: '00000000-0000-4000-8000-000000000001',
         expires_at: '2026-12-20T17:00:00Z',
       }),
     });
