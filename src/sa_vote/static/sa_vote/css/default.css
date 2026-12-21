@@ -699,7 +699,18 @@ details[open] summary.faq-question:after {
   align-items: center;
 }
 
-/* Success/survey page */
+.survey-label-small {
+  font-size: 1rem;
+  font-weight: normal;
+  text-transform: none;
+}
+
+.survey-question-label {
+  font-size: 1.3rem;
+  font-weight: 
+  text-transform: none;
+}
+
 .survey, .newsletter-signup, .share-promo {
   background: white;
   padding: 1rem;
@@ -869,6 +880,10 @@ details[open] summary.faq-question:after {
   margin-left: calc(50% - 50vw);
 }
 
+#survey-neighborhood-other-input {
+  width: fit-content;
+}
+
 input.survey-text-input,
 input.survey-number-input,
 select.survey-select-input,
@@ -880,6 +895,7 @@ summary.survey-select-input,
   -webkit-appearance: none;
   border: rgba(0, 0, 0, 0.1) solid 1px;
   background-color: var(--iia-fog-grey);
+  margin-bottom: 1rem;
 }
 
 .survey-race-options > li {

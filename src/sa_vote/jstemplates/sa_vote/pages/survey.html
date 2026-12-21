@@ -14,7 +14,8 @@
         <form id="survey-form" class="survey-form">
 
             <div class="survey-question">
-                <label>{{#_}}How did you hear about Ideas in Action? Check all that apply:{{/_}}</label>
+                <label class="survey-question-label">{{#_}}How did you hear about Ideas in Action?{{/_}}</label>
+                <p>{{#_}}Check all that apply:{{/_}}</p>
                 <ul class="survey-race-options">
                     <li>
                         <input type="checkbox" id="survey-heard-city" name="anonymous_heard_about"
@@ -72,7 +73,7 @@
             </div>
 
             <div class="survey-question">
-                <label for="survey-participated-input">{{#_}}Have you participated in Ideas in Action in the
+                <label for="survey-participated-input" class="survey-question-label">{{#_}}Have you participated in Ideas in Action in the
                     past?{{/_}}</label>
                 <p>{{#_}}Examples include: submitting ideas online, attending a workshop or forum, or voting for project
                     proposals on the ballot.{{/_}}</p>
@@ -86,12 +87,46 @@
             </div>
 
             <div class="survey-question">
-                <label for="survey-age-input" class="regular-prompt">{{#_}}What is your age (in years)?{{/_}}</label>
+                <label for="survey-neighborhood-input" class="survey-question-label">{{#_}}Your neighborhood:{{/_}}</label>
+                <select id="survey-neighborhood-input" class="survey-select-input" name="anonymous_neighborhood">
+                    <option value="" selected disabled>{{#_}}Select an option{{/_}}</option>
+                    <option value="Allston" translate="no">Allston</option>
+                    <option value="Back Bay" translate="no">Back Bay</option>
+                    <option value="Beacon Hill" translate="no">Beacon Hill</option>
+                    <option value="Brighton" translate="no">Brighton</option>
+                    <option value="Charlestown" translate="no">Charlestown</option>
+                    <option value="Chinatown" translate="no">Chinatown</option>
+                    <option value="Dorchester" translate="no">Dorchester</option>
+                    <option value="Downtown" translate="no">Downtown</option>
+                    <option value="East Boston" translate="no">East Boston</option>
+                    <option value="Fenway" translate="no">Fenway</option>
+                    <option value="Hyde Park" translate="no">Hyde Park</option>
+                    <option value="Jamaica Plain" translate="no">Jamaica Plain</option>
+                    <option value="Mattapan" translate="no">Mattapan</option>
+                    <option value="Mission Hill" translate="no">Mission Hill</option>
+                    <option value="North End" translate="no">North End</option>
+                    <option value="Roslindale" translate="no">Roslindale</option>
+                    <option value="Roxbury" translate="no">Roxbury</option>
+                    <option value="South Boston" translate="no">South Boston</option>
+                    <option value="South Boston Waterfront" translate="no">South Boston Waterfront</option>
+                    <option value="South End" translate="no">South End</option>
+                    <option value="West End" translate="no">West End</option>
+                    <option value="West Roxbury" translate="no">West Roxbury</option>
+                    <option value="Prefer not to answer">{{#_}}Prefer not to answer{{/_}}</option>
+                    <option value="Other">{{#_}}Other (please write in){{/_}}</option>
+                </select>
+                <label for="survey-neighborhood-other-input" class="survey-label-small">{{#_}}If other, please write in:{{/_}}</label>
+                <input type="text" id="survey-neighborhood-other-input" class="survey-text-input"
+                    name="anonymous_neighborhood-other">
+            </div>
+
+            <div class="survey-question">
+                <label for="survey-age-input" class="regular-prompt survey-question-label">{{#_}}Your age (in years):{{/_}}</label>
                 <input type="number" id="survey-age-input" class="survey-number-input" name="anonymous_age" min="11" max="120">
             </div>
 
             <div class="survey-question">
-                <label>{{#_}}Do you identify with any of the following in terms of your race
+                <label class="survey-question-label">{{#_}}Do you identify with any of the following in terms of your race
                     and/or ethnicity?{{/_}}
                 </label>
                 <p>{{#_}}Check all that apply. Some choices below may not be perfect for you, but please answer as best
@@ -149,14 +184,14 @@
 
                     <li>
                         <input type="checkbox" id="survey-race-other" name="anonymous_race" value="Other">
-                        <label for="survey-race-other">{{#_}}Other (write-in){{/_}}</label>
+                        <label for="survey-race-other">{{#_}}Other (please write-in){{/_}}</label>
                         <input type="text" id="survey-race-other-input" name="anonymous_race-other">
                     </li>
                 </ul>
             </div>
 
             <div class="survey-question">
-                <label for="survey-income-input">{{#_}}What was your household income in the past 12 months? Choose
+                <label for="survey-income-input" class="survey-question-label">{{#_}}What was your household income in the past 12 months? Choose
                     one:{{/_}}</label>
                 <select id="survey-income-input" class="survey-select-input" name="anonymous_income">
                     <option value="" selected disabled>{{#_}}Select an option{{/_}}</option>
