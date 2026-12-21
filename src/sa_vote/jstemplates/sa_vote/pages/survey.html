@@ -14,9 +14,10 @@
         <form id="survey-form" class="survey-form">
 
             <div class="survey-question">
-                <label class="survey-question-label">{{#_}}How did you hear about Ideas in Action?{{/_}}</label>
-                <p>{{#_}}Check all that apply:{{/_}}</p>
-                <ul class="survey-race-options">
+                <label id="survey-heard-label" class="survey-question-label">{{#_}}How did you hear about Ideas in Action?{{/_}}</label>
+                <p id="survey-heard-description">{{#_}}Check all that apply:{{/_}}</p>
+                <ul class="survey-race-options" role="group" aria-labelledby="survey-heard-label"
+                    aria-describedby="survey-heard-description">
                     <li>
                         <input type="checkbox" id="survey-heard-city" name="anonymous_heard_about"
                             value="City of Boston newsletter, event, or public official">
@@ -126,16 +127,17 @@
             </div>
 
             <div class="survey-question">
-                <label class="survey-question-label">{{#_}}Do you identify with any of the following in terms of your race
+                <label id="survey-race-label" class="survey-question-label">{{#_}}Do you identify with any of the following in terms of your race
                     and/or ethnicity?{{/_}}
                 </label>
-                <p>{{#_}}Check all that apply. Some choices below may not be perfect for you, but please answer as best
+                <p id="survey-race-description">{{#_}}Check all that apply. Some choices below may not be perfect for you, but please answer as best
                     you can. Use the write-in option to add more details or add another group you identify with.{{/_}}
                 </p>
             </div>
 
             <div class="survey-question">
-                <ul class="survey-race-options">
+                <ul class="survey-race-options" role="group" aria-labelledby="survey-race-label"
+                    aria-describedby="survey-race-description">
                     <li>
                         <input type="checkbox" id="survey-race-american-indian" name="anonymous_race"
                             value="American Indian or Alaska Native">
@@ -185,7 +187,8 @@
                     <li>
                         <input type="checkbox" id="survey-race-other" name="anonymous_race" value="Other">
                         <label for="survey-race-other">{{#_}}Other (please write-in){{/_}}</label>
-                        <input type="text" id="survey-race-other-input" name="anonymous_race-other">
+                        <input type="text" id="survey-race-other-input" name="anonymous_race-other"
+                            aria-label="{{#_}}Race or ethnicity: Other (please write-in){{/_}}">
                     </li>
                 </ul>
             </div>
