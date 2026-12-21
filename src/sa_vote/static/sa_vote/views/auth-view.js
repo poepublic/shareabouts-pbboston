@@ -29,7 +29,7 @@ export const AuthView = Backbone.View.extend({
         },
         neighborhoods: (this.options.neighborhoods || []).slice().sort(function (a, b) {
           var nameA = a.properties.name, nameB = b.properties.name;
-          return nameA < nameB ? -1 : nameA > nameB ? 1 : 0;
+          return nameA.localeCompare(nameB);
         }),
       };
     },
