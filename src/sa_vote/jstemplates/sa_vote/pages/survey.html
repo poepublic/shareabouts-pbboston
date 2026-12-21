@@ -72,6 +72,20 @@
             </div>
 
             <div class="survey-question">
+                <label for="survey-participated-input">{{#_}}Have you participated in Ideas in Action in the
+                    past?{{/_}}</label>
+                <p>{{#_}}Examples include: submitting ideas online, attending a workshop or forum, or voting for project
+                    proposals on the ballot.{{/_}}</p>
+                <select id="survey-participated-input" class="survey-select-input" name="anonymous_participated">
+                    <option value="" selected disabled>{{#_}}Select an option{{/_}}</option>
+                    <option value="Yes, I have participated in the past">{{#_}}Yes, I have participated in the
+                        past{{/_}}</option>
+                    <option value="No, this is my first time">{{#_}}No, this is my first time{{/_}}</option>
+                    <option value="Not sure">{{#_}}Not sure{{/_}}</option>
+                </select>
+            </div>
+
+            <div class="survey-question">
                 <label for="survey-age-input" class="regular-prompt">{{#_}}What is your age (in years)?{{/_}}</label>
                 <input type="number" id="survey-age-input" class="survey-number-input" name="anonymous_age" min="11" max="120">
             </div>
@@ -155,20 +169,6 @@
                     <option value="$150,000 or more">{{#_}}$150,000 or more{{/_}}</option>
                     <option value="I don't know">{{#_}}I don't know{{/_}}</option>
                     <option value="Prefer not to answer">{{#_}}Prefer not to answer{{/_}}</option>
-                </select>
-            </div>
-
-            <div class="survey-question">
-                <label for="survey-participated-input">{{#_}}Have you participated in Ideas in Action in the
-                    past?{{/_}}</label>
-                <p>{{#_}}Examples include: submitting ideas online, attending a workshop or forum, or voting for project
-                    proposals on the ballot.{{/_}}</p>
-                <select id="survey-participated-input" class="survey-select-input" name="anonymous_participated">
-                    <option value="" selected disabled>{{#_}}Select an option{{/_}}</option>
-                    <option value="Yes, I have participated in the past">{{#_}}Yes, I have participated in the
-                        past{{/_}}</option>
-                    <option value="No, this is my first time">{{#_}}No, this is my first time{{/_}}</option>
-                    <option value="Not sure">{{#_}}Not sure{{/_}}</option>
                 </select>
             </div>
         </form>
