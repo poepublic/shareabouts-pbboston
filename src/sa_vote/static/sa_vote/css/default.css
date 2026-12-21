@@ -5,9 +5,13 @@
 #auth-page,
 #faq-page,
 #privacy-page,
-#terms-page,
-#survey-page {
+#terms-page {
   padding: 3rem;
+  margin-top: 5vh;
+}
+
+#survey-page {
+  padding: 2rem;
   margin-top: 5vh;
 }
 
@@ -92,7 +96,9 @@ dialog {
 
 .yield-icon-header,
 .lock-icon-header,
-.bulb-icon-header {
+.bulb-icon-header,
+.faq-icon-header,
+.auth-icon-header {
   background-size: auto 5.5rem;
   background-repeat: no-repeat;
   background-position: center top;
@@ -103,7 +109,7 @@ dialog {
 }
 
 .yield-icon-header {
-  background-image: url("/static/img/other-graphics/CustomIcon_Yield_White.svg");
+  background-image: url("/static/img/other-graphics/CustomIcon_Yield_Black.svg");
 }
 
 .lock-icon-header {
@@ -112,6 +118,14 @@ dialog {
 
 .bulb-icon-header {
   background-image: url("/static/img/iia/ProcessIcon_01_Black.svg");
+}
+
+.faq-icon-header {
+  background-image: url("/static/img/iia/ProcessIcon_02_Black.svg");
+}
+
+.auth-icon-header {
+  background-image: url("/static/img/iia/ProcessIcon_05_Black.svg");
 }
 
 .dialog-actions {
@@ -200,15 +214,24 @@ summary {
 /* Menu */
 li.menu-item > a {
   font-weight: 500;
-  font-size: 1.2rem;
   text-transform: uppercase;
   color: var(--iia-electric-purple);
+}
+
+
+.menu .menu-item > a {
+  font-size: 1.2rem;
+  padding: 0.5rem 1rem;
 }
 
 /* Welcome page */
 .home-header,
 .ballot-page-header {
   font-size: 1.75rem;
+}
+
+.pb-label, .btn-language__label {
+  color: var(--iia-dark-blue);
 }
 
 .vote-link {
@@ -219,9 +242,9 @@ li.menu-item > a {
   width: fit-content;
   max-width: 50vw;
   align-content: center;
-  justify-content: center;
+  justify-content: left;
   padding: 1rem;
-  gap: 1.5rem;
+  gap: 1rem;
   border-radius: 1rem;
 }
 
@@ -527,7 +550,7 @@ details[open]
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-content: center;
+  align-items: center;
 }
 
 .auth-step {
@@ -555,29 +578,28 @@ details[open]
   justify-items: center;
 }
 
-#auth-page img {
-  width: 85px;
-  padding-bottom: 1rem;
-  margin: 0;
-}
-
 .voter-attestation-list {
   list-style-type: disc;
+  margin-bottom: 0;
 }
 
 .voter-attestation-label {
-  font-weight: 600;
-  font-size: 1.5rem;
+  font-weight: normal;
+  text-transform: none;
   color: var(--iia-indigo-blue);
   margin: 0;
   padding: 0;
 }
 
+.voter-attestation-label:has(:checked) {
+  color: var(--iia-vibrant-green-alt);
+}
+
 #voter-attestation-checkbox {
-  border: 3px solid var(--iia-indigo-blue);
+  border: 3px solid var(--iia-fog-grey);
   margin-right: 0;
-  height: 18px;
-  width: 18px;
+  height: 15px;
+  width: 15px;
 }
 
 .voter-attestation-list li > label {
@@ -585,9 +607,9 @@ details[open]
 }
 
 #voter-neighborhood-input {
-  width: 90%;
+  width: 100%;
   border: none;
-  margin-top: none;
+  margin-top: 0.2rem;
   margin-bottom: 1rem;
   border-radius: 1rem;
 }
@@ -598,7 +620,7 @@ details[open]
   background-color: var(--iia-vibrant-green);
   color: white;
   border: none;
-  padding: 1rem;
+  padding: 0.75rem;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -611,8 +633,21 @@ details[open]
 }
 
 /* FAQ page */
+
+.faq-header-container {
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+}
+
 .faq-section {
   margin-bottom: 2rem;
+}
+
+.faq-title {
+  font-size: 2rem;
 }
 
 .faq-item {
@@ -665,11 +700,22 @@ details[open] summary.faq-question:after {
 }
 
 /* Success/survey page */
+.survey, .newsletter-signup, .share-promo {
+  background: white;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.survey-page-headers {
+  font-size: 2rem;
+  color: var(--iia-dark-blue);
+}
+
 .survey-page {
   display: flex;
   flex-direction: column;
-  align-content: center;
-  justify-content: center;
+  align-items: center;
+  justify-items: center;
   gap: 3rem;
   position: relative;
   isolation: isolate;
@@ -705,7 +751,7 @@ details[open] summary.faq-question:after {
 
 .success-icon {
   margin: 1rem;
-  width: 150px;
+  width: 85px;
   align-self: center;
   justify-self: center;
 }
@@ -772,8 +818,13 @@ details[open] summary.faq-question:after {
 }
 
 .share-preview-domain {
+  color: var(--iia-dark-blue);
   font-size: 0.875rem;
   text-transform: uppercase;
+}
+
+.share-preview-description {
+  color: var(--iia-dark-blue);
 }
 
 .share-buttons {
@@ -827,6 +878,7 @@ summary.survey-select-input,
   appearance: none;
   -webkit-appearance: none;
   border: rgba(0, 0, 0, 0.1) solid 1px;
+  background-color: var(--iia-fog-grey);
 }
 
 .survey-race-options > li {
@@ -842,7 +894,6 @@ summary.survey-select-input,
 /* Tablet */
 @media (width >= 768px) {
   #home-page,
-  #auth-page,
   #faq-page,
   #privacy-page,
   #terms-page,
@@ -851,6 +902,13 @@ summary.survey-select-input,
     margin-top: 5vh;
     margin-left: 10vw;
     margin-right: 10vw;
+  }
+
+  #auth-page {
+    padding: 2rem;
+    margin-top: 5vh;
+    width: 450px;
+    margin-inline: auto;
   }
 
   /* Auth page */
@@ -892,6 +950,8 @@ summary.survey-select-input,
 
   p,
   li,
+  input,
+  label,
   .info-text {
     font-size: 1.25rem;
   }
@@ -925,20 +985,30 @@ summary.survey-select-input,
     width: 100%;
     max-width: 45vw;
   }
+
+  /* Survey */
+  .survey-page-headers {
+    font-size: 2.5rem;
+  }
 }
 
 /* Desktop */
 @media (width >= 960px) {
   #home-page,
-  #auth-page,
   #faq-page,
   #privacy-page,
-  #terms-page,
-  #survey-page {
+  #survey-page,
+  #terms-page {
     padding: 3rem;
     margin-top: 7vh;
     margin-left: 15vw;
     margin-right: 15vw;
+  }
+
+  #auth-page {
+    padding: 3rem;
+    margin-top: 7vh;
+    width: 550px;
   }
 
   .home-header,
@@ -953,16 +1023,16 @@ summary.survey-select-input,
     margin: 7vh 15vw 7vw 15vw;
   }
 
-  label,
-  input {
-    font-size: 1.25rem;
-  }
-
   #verify-button, #submit-survey {
     font-size: 1.4rem;
-    width: 20vw;
     align-self: center;
   }
+
+  /* Header */
+  .menu .menu-item > a.btn-secondary {
+    color: var(--iia-dark-blue);
+  }
+  
 
   /* Auth */
   .voter-attestation-label {
@@ -1015,16 +1085,16 @@ summary.survey-select-input,
   }
 
   /* Survey page */
-
-  .share-preview {
-    max-width: 40%;
+  .survey, .newsletter-signup, .share-promo {
+    width: 800px;
+    padding: 1rem;
+    border-radius: 0.5rem;
   }
 }
 
 /* Large screen */
 @media (width >= 1280px) {
   #home-page,
-  #auth-page,
   #faq-page,
   #privacy-page,
   #terms-page,
@@ -1036,9 +1106,11 @@ summary.survey-select-input,
   p,
   li,
   .info-text,
+  input, 
+  select,
   label,
   input {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
   }
 
   .home-header,
@@ -1075,6 +1147,20 @@ summary.survey-select-input,
 
 /* Super large screen */
 @media (width >= 2000px) {
+  #faq-page,
+  #privacy-page,
+  #terms-page,
+  #survey-page {
+    margin-left: 15vw;
+    margin-right: 15vw;
+  }
+
+  #home-page {
+    margin-left: 10vw;
+    margin-right: 10vw;
+    gap: 1rem;
+  }
+
   h1 {
     font-size: 3rem;
   }
@@ -1089,10 +1175,33 @@ summary.survey-select-input,
     font-size: 2rem;
   }
 
-  .vote-link {
-    width: 30vw;
+  p,
+  li,
+  .info-text,
+  label,
+  select,
+  input {
+    font-size: 1.5rem;
   }
 
+  .home-header,
+  .auth-page-header,
+  .ballot-page-header,
+  .faq-page-header,
+  .terms-page-header,
+  .privacy-page-header {
+    font-size: 4rem;
+  }
+
+  .bigger-text {
+    font-size: 5rem;
+  }
+
+  .secondary-emphasis {
+    font-size: 2.5rem;
+  }
+
+  /* Ballot page */
   .proposal-cost {
     font-size: 2rem;
   }
@@ -1101,38 +1210,20 @@ summary.survey-select-input,
     line-height: 1.2;
   }
   .proposal-card-top-left > .proposal-checkbox {
-    width: 50px;
-    height: 25px;
+    width: 45px;
+    height: 22px;
   }
 
-  p,
-  li,
-  .info-text,
-  label,
-  select,
-  input {
-    font-size: 2rem;
+  /* FAQ page */
+  .faq-title {
+    font-size: 3rem;
   }
 
-  #home-page {
-    gap: 1.5rem;
+  .faq-question, .faq-answer {
+    font-size: 1.5rem;
   }
 
-  .home-header,
-  .ballot-page-header,
-  .faq-page-header,
-  .terms-page-header,
-  .privacy-page-header {
-    font-size: 5rem;
-  }
 
-  .bigger-text {
-    font-size: 6.5rem;
-  }
-
-  .secondary-emphasis {
-    font-size: 2.5rem;
-  }
 }
 
 /* Dark mode media query */
@@ -1140,9 +1231,9 @@ summary.survey-select-input,
   #app {
     background: linear-gradient(45deg, #E90055 0%, #0E0E30 50%, #0E0E30 100%);
   }
-
-  .info-text > a, p.a, p > a, li > a {
-    color: var(--iia-electric-purple-alt) !important;
+  
+  a.dark-mode-highlight {
+    color: var(--iia-electric-purple-alt);
     background: var(--iia-dark-blue);
   }
 
@@ -1150,12 +1241,16 @@ summary.survey-select-input,
     color: var(--iia-vibrant-green);
   }
 
+  .menu .menu-item > a{
+    background: var(--iia-dark-blue);
+  }
+
   li.menu-item > a {
     color: var(--iia-electric-purple-alt);
     background: none;
   }
 
-  h1, h2, .info-text, label, select, input {
+  h1, h2, label, select, input {
     color: white;
   }
 
@@ -1165,7 +1260,15 @@ summary.survey-select-input,
     color: var(--iia-fog-grey) !important;
   }
 
-  p, li {
+  input.survey-text-input,
+  input.survey-number-input,
+  select.survey-select-input,
+  summary.survey-select-input,
+  #survey-race-other-input {
+    background-color: var(--iia-dark-blue);
+  }
+
+  p, li, span, .info-text {
     color: var(--iia-fog-grey);
   }
 
@@ -1196,19 +1299,64 @@ summary.survey-select-input,
     color: white;
   }
 
-  .scribble-text.scribble-text-pink.bigger-text {
+  .scribble-text.scribble-text-pink {
     color: var(--iia-urban-pink-alt) !important;
     background: color-mix(in srgb, var(--iia-dark-blue) 75%, transparent);
   }
 
   /* Auth */
   .voter-attestation-label {
-    color: var(--iia-electric-purple-alt);
-    background: color-mix(in srgb, var(--iia-dark-blue) 50%, transparent);
+    color: var(--iia-fog-grey);
+  }
+
+  .voter-attestation-label:has(:checked) {
+    color: var(--iia-vibrant-green);
   }
 
   a.already-have-voter-code, a.need-a-voter-code {
     color: var(--iia-fog-grey);
   }
 
+  /* FAQ */
+  .faq-item {
+    color: white;
+    background: var(--iia-dark-blue);
+  }
+  .faq-answer {
+    background: var(--iia-callout-blue);
+  }
+
+  .faq-answer > a {
+    color: var(--iia-urban-pink-alt);
+  }
+
+  /* Survey */
+  .survey, .newsletter-signup, .share-promo {
+    background: var(--iia-callout-blue);
+  }
+
+  .survey-page-headers {
+    color: white;
+  }
+  
+  /* Header icons */
+  .yield-icon-header {
+    background-image: url("/static/img/other-graphics/CustomIcon_Yield_Green.svg");
+  }
+  
+  .lock-icon-header {
+    background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Green.svg");
+  }
+  
+  .bulb-icon-header {
+    background-image: url("/static/img/iia/ProcessIcon_01_Green.svg");
+  }
+
+  .faq-icon-header {
+    background-image: url("/static/img/iia/ProcessIcon_02_Green.svg");
+  }
+
+  .auth-icon-header {
+    background-image: url("/static/img/iia/ProcessIcon_05_Green.svg");
+  }
 }

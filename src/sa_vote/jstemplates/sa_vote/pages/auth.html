@@ -3,8 +3,7 @@
 
     <div class="auth-step auth-current-step auth-verified-container" data-state="verified">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}You're all set to vote!{{/_}}</h1>
+            <h1 class="page-header auth-icon-header">{{#_}}You're all set to vote!{{/_}}</h1>
         </header>
 
         <h1>{{#_}}You're all set to vote!{{/_}}</h1>
@@ -17,12 +16,11 @@
 
     <form class="auth-step auth-attestation-container" data-state="attesting">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1 class="auth-page-header">{{#_}}Sign up to vote!{{/_}}</h1>
+            <h1 class="auth-page-header page-header auth-icon-header">{{#_}}Sign up to vote!{{/_}}</h1>
         </header>
 
-        <div class="auth-elligibility-attestation-container">
-            <p>{{#_}}To vote in the 2026 cycle, please confirm the following:{{/_}}</p>
+        <div class="auth-eligibility-attestation-container">
+            <span class="info-text">{{#_}}To vote in the 2026 cycle, please confirm:{{/_}}</span>
 
             <ul class="voter-attestation-list">
                 <li>
@@ -32,7 +30,7 @@
                     {{#_}}I am at least 11 years old or in the 6th grade{{/_}}
                 </li>
                 <li>
-                    {{#_}}I have not voted in this year's IIA cycle{{/_}}
+                    {{#_}}I have not voted in this year's Ideas in Action cycle{{/_}}
                 </li>
             </ul>
             <label class="auth-checkbox-label voter-attestation-label" for="voter-attestation-checkbox">
@@ -43,7 +41,7 @@
         </div>
 
         <div class="auth-neighborhood-entry-container">
-            <p>{{#_}}Select your neighborhood to continue:{{/_}}</p>
+            <span class="info-text">{{#_}}Select your neighborhood to continue:{{/_}}</span>
 
             <select id="voter-neighborhood-input" required data-validation-message="{{#_}}You must live in one of these neighborhoods in order to vote{{/_}}">
                 <option value="" disabled selected>{{#_}}Select your neighborhood...{{/_}}</option>
@@ -57,22 +55,21 @@
             <button id="verify-button" class="button button-primary" type="submit">{{#_}}Continue{{/_}}</button>
 
             <p>{{#_}}Not eligible to vote but still curious about the ballots? <a href="/vote/ballot"
-                    data-internal="true">Return to the ballot.</a>{{/_}}</p>
+                    data-internal="true" class="dark-mode-highlight">Return to the ballot.</a>{{/_}}</p>
         </div>
     </form>
 
     <form class="auth-step auth-request-code-container" data-state="requesting_code">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}Request a voter code&hellip;{{/_}}</h1>
+            <h1 class="page-header auth-icon-header">{{#_}}Request a voter code&hellip;{{/_}}</h1>
         </header>
 
         <div class="auth-phone-number-container">
             <label for="voter-phone-number-input" class="secondary-emphasis">{{#_}}Enter your phone number to receive a voter code:{{/_}}</label>
             <input type="tel" id="voter-phone-number-input" required data-validation-message="{{#_}}You must provide a phone number to receive a voter code{{/_}}" />
 
-            <p>{{#_}}We will send a one-time voter code to this phone number. Standard messaging rates may apply. <a href="/vote/terms" target="_blank">Read about how we use your phone number in our terms of service.</a> <a href="/vote/privacy" target="_blank">Learn how we handle your data in our privacy policy.</a>{{/_}}</p>
-            <p>{{#_}}If you cannot receive text messages, or do not wish to provide your phone number, you can still request a voter code by contacting the Office of Participatory Budgeting. <a href="mailto:pb@boston.gov">Email pb@boston.gov for a code.</a>{{/_}}</p>
+            <p>{{#_}}We will send a one-time voter code to this phone number. Standard messaging rates may apply. <a href="/vote/terms" target="_blank" class="dark-mode-highlight">Read about how we use your phone number in our terms of service.</a><br><a href="/vote/privacy" target="_blank" class="dark-mode-highlight">Learn how we handle your data in our privacy policy.</a>{{/_}}</p>
+            <p>{{#_}}If you cannot receive text messages, or do not wish to provide your phone number, you can still request a voter code by contacting the Office of Participatory Budgeting. <a href="mailto:pb@boston.gov" class="dark-mode-highlight">Email pb@boston.gov for a code.</a>{{/_}}</p>
         </div>
 
         <div class="auth-bottom-container">
@@ -87,15 +84,14 @@
 
     <form class="auth-step auth-verify-code-container" data-state="verifying_code">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}Verify your voter code&hellip;{{/_}}</h1>
+            <h1 class="page-header auth-icon-header">{{#_}}Verify your voter code&hellip;{{/_}}</h1>
         </header>
 
         <div class="auth-phone-number-container">
             <label for="voter-code-input" class="secondary-emphasis">{{#_}}Enter your voter code:{{/_}}</label>
             <input type="text" id="voter-code-input" autocapitalize="characters" autocomplete="one-time-code" required data-validation-message="{{#_}}You must provide a voter code{{/_}}" />
 
-            <p>{{#_}}Enter the voter code you received via text message. If you did not receive a voter code, or the code you received has expired, you can request a new one by providing your phone number. <a data-internal="true" href="/vote/auth/request-code">Request a new voter code.</a>{{/_}}</p>
+            <p>{{#_}}Enter the voter code you received via text message. If you did not receive a voter code, or the code you received has expired, you can request a new one by providing your phone number. <a data-internal="true" href="/vote/auth/request-code" class="dark-mode-highlight">Request a new voter code.</a>{{/_}}</p>
         </div>
 
         <div class="auth-bottom-container">
