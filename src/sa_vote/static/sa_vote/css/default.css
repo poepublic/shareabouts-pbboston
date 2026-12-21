@@ -707,13 +707,12 @@ details[open] summary.faq-question:after {
 
 .survey-question-label {
   font-size: 1.3rem;
-  font-weight: 
   text-transform: none;
 }
 
 .survey, .newsletter-signup, .share-promo {
   background: white;
-  padding: 1rem;
+  padding: 2rem;
   border-radius: 0.5rem;
 }
 
@@ -1107,6 +1106,13 @@ summary.survey-select-input,
     padding: 1rem;
     border-radius: 0.5rem;
   }
+
+  .survey-page-headers {
+    font-size: 2rem;
+  }
+  .survey-question-label {
+    font-size: 1.5rem;
+  }
 }
 
 /* Large screen */
@@ -1238,6 +1244,14 @@ summary.survey-select-input,
 
   .faq-question, .faq-answer {
     font-size: 1.5rem;
+  }
+
+  /* Survey page */
+  .survey-page-headers {
+    font-size: 3rem;
+  }
+  .survey-question-label {
+    font-size: 2rem;
   }
 
 
