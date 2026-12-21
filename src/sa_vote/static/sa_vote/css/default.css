@@ -873,7 +873,8 @@ input.survey-text-input,
 input.survey-number-input,
 select.survey-select-input,
 summary.survey-select-input,
-#survey-race-other-input {
+#survey-race-other-input,
+#survey-heard-other-input {
   border-radius: 1rem;
   appearance: none;
   -webkit-appearance: none;

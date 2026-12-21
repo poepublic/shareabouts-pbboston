@@ -14,6 +14,64 @@
         <form id="survey-form" class="survey-form">
 
             <div class="survey-question">
+                <label>{{#_}}How did you hear about Ideas in Action? Check all that apply:{{/_}}</label>
+                <ul class="survey-race-options">
+                    <li>
+                        <input type="checkbox" id="survey-heard-city" name="anonymous_heard_about"
+                            value="City of Boston newsletter, event, or public official">
+                        <label for="survey-heard-city">{{#_}}City of Boston newsletter, event, or public
+                            official{{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-community-org" name="anonymous_heard_about"
+                            value="Local community organization or event">
+                        <label for="survey-heard-community-org">{{#_}}Local community organization or event{{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-library" name="anonymous_heard_about"
+                            value="Boston Public Library">
+                        <label for="survey-heard-library">{{#_}}Boston Public Library{{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-bcyf" name="anonymous_heard_about"
+                            value="Boston Centers for Youth and Families (BCYF)">
+                        <label for="survey-heard-bcyf">{{#_}}Boston Centers for Youth and Families (BCYF){{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-social-media" name="anonymous_heard_about"
+                            value="Social Media">
+                        <label for="survey-heard-social-media">{{#_}}Social Media (examples: Facebook, Instagram, Twitter
+                            X){{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-word-of-mouth" name="anonymous_heard_about"
+                            value="Word of mouth">
+                        <label for="survey-heard-word-of-mouth">{{#_}}Word of mouth (family, friends,
+                            neighbors){{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-advertisement" name="anonymous_heard_about"
+                            value="Newspaper, radio, billboard, or bus advertisement">
+                        <label for="survey-heard-advertisement">{{#_}}Newspaper, radio, billboard, or bus
+                            advertisement{{/_}}</label>
+                    </li>
+
+                    <li>
+                        <input type="checkbox" id="survey-heard-other" name="anonymous_heard_about" value="Other">
+                        <label for="survey-heard-other">{{#_}}Other (please write-in){{/_}}</label>
+                        <input type="text" id="survey-heard-other-input" name="anonymous_heard_about-other"
+                            aria-label="{{#_}}How did you hear about Ideas in Action? Other (write-in){{/_}}">
+                    </li>
+                </ul>
+            </div>
+
+            <div class="survey-question">
                 <label for="survey-age-input" class="regular-prompt">{{#_}}What is your age (in years)?{{/_}}</label>
                 <input type="number" id="survey-age-input" class="survey-number-input" name="anonymous_age" min="11" max="120">
             </div>
