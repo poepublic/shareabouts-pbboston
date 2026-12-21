@@ -99,8 +99,15 @@ export const SurveyView = Backbone.View.extend({
     evt.preventDefault();
 
     const endpoint = Shareabouts.bootstrapped.submitSurveyEndpoint;
-    const formData = new FormData(evt.currentTarget);
-    const surveyData = Object.fromEntries(formData.entries());
+    const form = evt.currentTarget;
+    const formData = new FormData(form);
+    const surveyData = {};
+
+    // Checkbox groups are always sent as a list so that multiple checked answers aren't overwritten by the last
+    for (const name of new Set(formData.keys())) {
+      const isCheckboxGroup = form.querySelector(`input[type="checkbox"][name="${name}"]`);
+      surveyData[name] = isCheckboxGroup ? formData.getAll(name) : formData.get(name);
+    }
 
     try {
       const response = await fetch(endpoint, {
