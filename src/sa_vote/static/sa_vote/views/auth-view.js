@@ -308,8 +308,11 @@ export const AuthView = Backbone.View.extend({
         const state = await this.strivacityHandler.startSession();
 
         if (this.strivacityFlow?.session?.id_token) {
-          await this._finishStrivacityVerification();
-          return null;
+          const isFreshSession = !state;
+          if (isFreshSession) {
+            await this._finishStrivacityVerification();
+            return null;
+          }
         }
         return state;
       } catch (err) {
@@ -447,8 +450,11 @@ export const AuthView = Backbone.View.extend({
 
       // Immediate SSO completion (e.g., active Strivacity session with finalizeUrl)
       if (this.strivacityFlow?.session?.id_token) {
-        await this._finishStrivacityVerification();
-        return;
+        const isFreshSession = !!(nextState?.finalizeUrl);
+        if (isFreshSession) {
+          await this._finishStrivacityVerification();
+          return;
+        }
       }
 
       // Check validation messages before hostedUrl because HTTP 400 patches
@@ -467,8 +473,11 @@ export const AuthView = Backbone.View.extend({
         nextState = await this.strivacityHandler.submitForm(autoMfa.formId, autoMfa.payload);
 
         if (this.strivacityFlow?.session?.id_token) {
-          await this._finishStrivacityVerification();
-          return;
+          const isFreshSession = !!(nextState?.finalizeUrl);
+          if (isFreshSession) {
+            await this._finishStrivacityVerification();
+            return;
+          }
         }
 
         errorMessage = extractStrivacityErrorMessage(nextState);

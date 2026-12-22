@@ -183,6 +183,37 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(view.el.querySelector('[data-state="attesting"]').classList.contains('auth-current-step')).toBe(true);
   });
 
+  it('ignores a stale localStorage id_token when startSession returns the identification screen', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'Dorchester' });
+
+    // Simulate @strivacity/sdk-core loading a stale/expired session from localStorage['sty.session']
+    // while startSession() starts a fresh login flow and returns the identification screen.
+    mockFlow.session = { id_token: 'stale-expired-jwt' };
+    mockStartSession.mockResolvedValueOnce({
+      screen: 'identification',
+      hostedUrl: 'https://strivacity-dev.boston.gov/provider/flow?challenge=fresh',
+      forms: [{ id: 'identifier', widgets: [{ id: 'identifier', type: 'input' }] }],
+    });
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: 'Invalid or expired ID token' }),
+    });
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    await flushPromises();
+
+    expect(globalThis.fetch).not.toHaveBeenCalledWith('/vote/auth/strivacity-session', expect.anything());
+    const errorEl = view.el.querySelector('#auth-email-error');
+    expect(errorEl.hidden).toBe(true);
+    expect(errorEl.textContent).toBe('');
+  });
+
   it('shows inline validation error on partial { hostedUrl, messages } patch from Strivacity identification submit', async () => {
     const { app, voterData } = createMockApp();
     voterData.set({ has_confirmed_requirements: true, neighborhood: 'Roxbury' });
