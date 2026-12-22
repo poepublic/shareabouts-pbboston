@@ -39,6 +39,45 @@ function extractStrivacityErrorMessage(state) {
 }
 
 /**
+ * Returns the form submission arguments needed to skip Strivacity's
+ * `mfaEnrollTargetSelect` confirmation screen when the voter has exactly one
+ * email target and exactly one verification method (`magicLink`), avoiding a
+ * redundant radio-button step before the magic-link email is sent.
+ *
+ * Returns `null` for any other screen or whenever multiple targets/methods (or
+ * a non-`magicLink` method) are offered so the user can choose in hosted UI.
+ */
+function getSingleMagicLinkMfaPayload(state) {
+  if (state?.screen !== 'mfaEnrollTargetSelect') return null;
+
+  const form = state.forms?.find((f) => f.id === 'mfaEnrollTargetSelect');
+  if (!form?.widgets) return null;
+
+  const targetWidget = form.widgets.find((w) => w.id === 'target');
+  const methodWidget = form.widgets.find((w) => w.id === 'method');
+
+  const targetOptions = targetWidget?.options || [];
+  const methodOptions = methodWidget?.options || [];
+
+  if (
+    targetOptions.length !== 1 ||
+    !targetOptions[0]?.value ||
+    methodOptions.length !== 1 ||
+    methodOptions[0]?.value !== 'magicLink'
+  ) {
+    return null;
+  }
+
+  return {
+    formId: 'mfaEnrollTargetSelect',
+    payload: {
+      target: targetOptions[0].value,
+      method: 'magicLink',
+    },
+  };
+}
+
+/**
  * Coordinates the voting authentication flow across four unverified states:
  * - `attesting`: requires eligibility confirmation and a Boston neighborhood
  *   (deliberate friction so residents confirm they live in Boston proper).
@@ -404,7 +443,7 @@ export const AuthView = Backbone.View.extend({
         return;
       }
 
-      const nextState = await this.strivacityHandler.submitForm('identifier', { identifier: email });
+      let nextState = await this.strivacityHandler.submitForm('identifier', { identifier: email });
 
       // Immediate SSO completion (e.g., active Strivacity session with finalizeUrl)
       if (this.strivacityFlow?.session?.id_token) {
@@ -414,10 +453,29 @@ export const AuthView = Backbone.View.extend({
 
       // Check validation messages before hostedUrl because HTTP 400 patches
       // return both `{ hostedUrl, messages }` without repeating screen/forms.
-      const errorMessage = extractStrivacityErrorMessage(nextState);
+      let errorMessage = extractStrivacityErrorMessage(nextState);
       if (errorMessage) {
         this._setEmailError(errorMessage);
         return;
+      }
+
+      // If Strivacity returns a single-option `magicLink` enrollment selector,
+      // submit it once on the voter's behalf so they go straight to waiting for
+      // the email instead of seeing a redundant confirmation screen.
+      const autoMfa = getSingleMagicLinkMfaPayload(nextState);
+      if (autoMfa) {
+        nextState = await this.strivacityHandler.submitForm(autoMfa.formId, autoMfa.payload);
+
+        if (this.strivacityFlow?.session?.id_token) {
+          await this._finishStrivacityVerification();
+          return;
+        }
+
+        errorMessage = extractStrivacityErrorMessage(nextState);
+        if (errorMessage) {
+          this._setEmailError(errorMessage);
+          return;
+        }
       }
 
       // Once identification advances past the identifier screen, hand off to Strivacity's

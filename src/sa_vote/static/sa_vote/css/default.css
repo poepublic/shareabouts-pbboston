@@ -592,9 +592,12 @@ details[open]
   border-radius: 1rem;
 }
 
-#verify-button,
+.auth-step .button-primary,
 #unverify-button,
 #submit-survey {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
   background-color: var(--iia-vibrant-green);
   color: white;
   border: none;
@@ -958,9 +961,10 @@ summary.survey-select-input,
     font-size: 1.25rem;
   }
 
-  #verify-button, #submit-survey {
+  .auth-step .button-primary, #submit-survey {
     font-size: 1.4rem;
-    width: 20vw;
+    min-width: 20vw;
+    width: fit-content;
     align-self: center;
   }
 
@@ -1055,7 +1059,7 @@ summary.survey-select-input,
     gap: 1rem;
   }
 
-  #verify-button, #submit-survey {
+  .auth-step .button-primary, #submit-survey {
     font-size: 1.5rem;
   }
 
@@ -1085,7 +1089,7 @@ summary.survey-select-input,
     border: 3px solid var(--iia-dark-blue);
   }
 
-  #verify-button, #submit-survey {
+  .auth-step .button-primary, #submit-survey {
     font-size: 2rem;
   }
 

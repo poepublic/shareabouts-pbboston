@@ -263,6 +263,170 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(redirectSpy).toHaveBeenCalledWith(hostedUrl);
   });
 
+  it('auto-submits single-option magicLink mfaEnrollTargetSelect and redirects to resulting hostedUrl', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'Jamaica Plain' });
+
+    const enrollUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=enroll';
+    const waitingUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=magic-wait';
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', hostedUrl: enrollUrl, forms: [] });
+    mockSubmitForm
+      .mockResolvedValueOnce({
+        screen: 'mfaEnrollTargetSelect',
+        hostedUrl: enrollUrl,
+        forms: [{
+          id: 'mfaEnrollTargetSelect',
+          widgets: [
+            { id: 'target', type: 'select', options: [{ label: 'mjumbe@poepublic.com', value: 'mjumbe@poepublic.com' }] },
+            { id: 'method', type: 'select', options: [{ label: 'Magic link via email', value: 'magicLink' }] },
+          ],
+        }],
+      })
+      .mockResolvedValueOnce({
+        screen: 'mfaMagicLink',
+        hostedUrl: waitingUrl,
+        forms: [],
+      });
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    const redirectSpy = vi.spyOn(view, '_redirectToHostedUrl').mockImplementation(() => {});
+    await flushPromises();
+
+    view.el.querySelector('#voter-email-input').value = 'mjumbe@poepublic.com';
+    view.el.querySelector('form[data-state="requesting_link"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(mockSubmitForm).toHaveBeenNthCalledWith(1, 'identifier', { identifier: 'mjumbe@poepublic.com' });
+    expect(mockSubmitForm).toHaveBeenNthCalledWith(2, 'mfaEnrollTargetSelect', {
+      target: 'mjumbe@poepublic.com',
+      method: 'magicLink',
+    });
+    expect(redirectSpy).toHaveBeenCalledWith(waitingUrl);
+  });
+
+  it('redirects to err.url when auto-submitting mfaEnrollTargetSelect throws FallbackError', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'South End' });
+
+    const enrollUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=enroll';
+    const fallbackUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=magic-fallback';
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', hostedUrl: enrollUrl, forms: [] });
+    mockSubmitForm
+      .mockResolvedValueOnce({
+        screen: 'mfaEnrollTargetSelect',
+        hostedUrl: enrollUrl,
+        forms: [{
+          id: 'mfaEnrollTargetSelect',
+          widgets: [
+            { id: 'target', type: 'select', options: [{ label: 'voter@example.com', value: 'voter@example.com' }] },
+            { id: 'method', type: 'select', options: [{ label: 'Magic link via email', value: 'magicLink' }] },
+          ],
+        }],
+      })
+      .mockRejectedValueOnce(new MockFallbackError(fallbackUrl));
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    const redirectSpy = vi.spyOn(view, '_redirectToHostedUrl').mockImplementation(() => {});
+    await flushPromises();
+
+    view.el.querySelector('#voter-email-input').value = 'voter@example.com';
+    view.el.querySelector('form[data-state="requesting_link"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(mockSubmitForm).toHaveBeenCalledTimes(2);
+    expect(redirectSpy).toHaveBeenCalledWith(fallbackUrl);
+  });
+
+  it('shows inline error when auto-submitting mfaEnrollTargetSelect returns validation messages', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'Allston' });
+
+    const enrollUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=enroll';
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', hostedUrl: enrollUrl, forms: [] });
+    mockSubmitForm
+      .mockResolvedValueOnce({
+        screen: 'mfaEnrollTargetSelect',
+        hostedUrl: enrollUrl,
+        forms: [{
+          id: 'mfaEnrollTargetSelect',
+          widgets: [
+            { id: 'target', type: 'select', options: [{ label: 'voter@example.com', value: 'voter@example.com' }] },
+            { id: 'method', type: 'select', options: [{ label: 'Magic link via email', value: 'magicLink' }] },
+          ],
+        }],
+      })
+      .mockResolvedValueOnce({
+        hostedUrl: enrollUrl,
+        messages: {
+          global: { type: 'error', text: 'Could not send magic link right now.' },
+        },
+      });
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    const redirectSpy = vi.spyOn(view, '_redirectToHostedUrl').mockImplementation(() => {});
+    await flushPromises();
+
+    view.el.querySelector('#voter-email-input').value = 'voter@example.com';
+    view.el.querySelector('form[data-state="requesting_link"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(redirectSpy).not.toHaveBeenCalled();
+    expect(view.el.textContent).toContain('Could not send magic link right now.');
+  });
+
+  it('falls back to hostedUrl without auto-submitting when mfaEnrollTargetSelect offers multiple methods', async () => {
+    const { app, voterData } = createMockApp();
+    voterData.set({ has_confirmed_requirements: true, neighborhood: 'Back Bay' });
+
+    const enrollUrl = 'https://strivacity-dev.boston.gov/provider/flow?challenge=enroll-multi';
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', hostedUrl: enrollUrl, forms: [] });
+    mockSubmitForm.mockResolvedValueOnce({
+      screen: 'mfaEnrollTargetSelect',
+      hostedUrl: enrollUrl,
+      forms: [{
+        id: 'mfaEnrollTargetSelect',
+        widgets: [
+          { id: 'target', type: 'select', options: [{ label: 'voter@example.com', value: 'voter@example.com' }] },
+          {
+            id: 'method',
+            type: 'select',
+            options: [
+              { label: 'Magic link via email', value: 'magicLink' },
+              { label: 'Passcode via email', value: 'passcode' },
+            ],
+          },
+        ],
+      }],
+    });
+
+    const view = new AuthView({
+      app,
+      state: 'requesting_link',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    const redirectSpy = vi.spyOn(view, '_redirectToHostedUrl').mockImplementation(() => {});
+    await flushPromises();
+
+    view.el.querySelector('#voter-email-input').value = 'voter@example.com';
+    view.el.querySelector('form[data-state="requesting_link"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await flushPromises();
+
+    expect(mockSubmitForm).toHaveBeenCalledTimes(1);
+    expect(redirectSpy).toHaveBeenCalledWith(enrollUrl);
+  });
+
   it('/vote/auth/callback completes PKCE exchange without local attestation and routes to /ballot when has_voted is false', async () => {
     const { app, navigate } = createMockApp();
     window.history.replaceState({}, '', '/vote/auth/callback?code=auth-code-123&state=state-xyz');

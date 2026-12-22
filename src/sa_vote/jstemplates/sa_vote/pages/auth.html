@@ -122,14 +122,14 @@
             <h1>{{#_}}Opening your ballot&hellip;{{/_}}</h1>
         </header>
 
-        <p id="auth-callback-status">{{#_}}Confirming your email verification with the City of Boston.{{/_}}</p>
+        <p id="auth-callback-status">{{#_}}Confirming your email verification with the City of Boston. We will automatically show you the ballot in just a moment.{{/_}}</p>
         <p id="auth-callback-error" class="auth-inline-error" role="alert" hidden
-            data-error-missing-token="{{#_}}We couldn't confirm your email verification. Please request a new one-time link.{{/_}}"
-            data-error-session-failed="{{#_}}We couldn't verify your session. Please request a new one-time link.{{/_}}"
-            data-error-callback-failed="{{#_}}This one-time link couldn't be verified. Please request a new one-time link.{{/_}}"></p>
+            data-error-missing-token="{{#_}}We couldn't confirm your email verification. Please request a new one-time link by clicking below.{{/_}}"
+            data-error-session-failed="{{#_}}We couldn't verify your session. Please request a new one-time link by clicking below.{{/_}}"
+            data-error-callback-failed="{{#_}}This one-time link couldn't be verified. Please request a new one-time link by clicking below.{{/_}}"></p>
 
         <div id="auth-callback-actions" class="auth-bottom-container" hidden>
-            <a data-internal="true" href="/vote/auth/request-link" class="button button-primary">{{#_}}Get a new one-time link{{/_}}</a>
+            <a data-internal="true" href="/vote/auth/request-link">{{#_}}Get a new one-time link{{/_}}</a>
         </div>
     </div>
 
