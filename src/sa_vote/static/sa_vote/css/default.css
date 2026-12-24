@@ -686,6 +686,37 @@ details[open] summary.faq-question:after {
   margin: 0;
 }
 
+ul.survey-checklist {
+  list-style: none;
+  padding-left: none;
+  margin-left: none;
+}
+
+.survey-checklist li {
+  padding-left: 0;
+}
+
+.survey-checklist-item {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+}
+
+.survey-checklist-item-left {
+  display: flex;
+  flex-direction: row;
+}
+
+input[type="checkbox"].survey-checklist-item-checkbox {
+  margin-top: 0.5rem;
+  height: 30px;
+  width: 30px;
+}
+
+.survey-checklist-item-title {
+  font-size: 2rem;
+  text-transform: none;
+}
+
 .survey-race-options {
   list-style: none;
   display: flex;
@@ -700,7 +731,7 @@ details[open] summary.faq-question:after {
 }
 
 /* Success/survey page */
-.survey, .newsletter-signup, .share-promo {
+.next-steps, .survey, .newsletter-signup, .share-promo {
   background: white;
   padding: 1rem;
   border-radius: 0.5rem;
@@ -1085,7 +1116,7 @@ summary.survey-select-input,
   }
 
   /* Survey page */
-  .survey, .newsletter-signup, .share-promo {
+  .next-steps, .survey, .newsletter-signup, .share-promo {
     width: 800px;
     padding: 1rem;
     border-radius: 0.5rem;
@@ -1331,7 +1362,7 @@ summary.survey-select-input,
   }
 
   /* Survey */
-  .survey, .newsletter-signup, .share-promo {
+  .next-steps, .survey, .newsletter-signup, .share-promo {
     background: var(--iia-callout-blue);
   }
 
