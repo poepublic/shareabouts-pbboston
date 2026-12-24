@@ -116,7 +116,10 @@ export const AuthView = Backbone.View.extend({
         isCallback: this.currentState === 'callback',
         isVerified: this.currentState === 'verified',
       },
-      neighborhoods: this.options.neighborhoods,
+      neighborhoods: (this.options.neighborhoods || []).slice().sort(function (a, b) {
+        var nameA = a.properties.name, nameB = b.properties.name;
+        return nameA.localeCompare(nameB);
+      }),
     };
   },
 
