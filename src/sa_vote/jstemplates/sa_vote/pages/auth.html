@@ -40,7 +40,7 @@
         </div>
 
         <div class="auth-neighborhood-entry-container">
-            <span class="info-text">{{#_}}Select your neighborhood to continue:{{/_}}</span>
+            <label for="voter-neighborhood-input" class="info-text">{{#_}}Select your neighborhood to continue:{{/_}}</span>
 
             <select id="voter-neighborhood-input" required data-validation-message="{{#_}}You must live in one of these neighborhoods in order to vote{{/_}}">
                 <option value="" disabled selected>{{#_}}Select your neighborhood...{{/_}}</option>
@@ -82,8 +82,7 @@
             </button>
 
             <div class="auth-assistance-callout">
-                <p><strong>{{#_}}Don't have an email address, or prefer not to use Boston Home?{{/_}}</strong></p>
-                <p>{{#_}}We still want your vote. Call the Office of Participatory Budgeting at <a href="tel:617-635-3061">617-635-3061</a> and leave a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
+                <p><strong>{{#_}}Don't have an email address, or prefer not to use Boston Home?{{/_}}</strong> {{#_}}We still want your vote. Call the Office of Participatory Budgeting at <a href="tel:617-635-3061">617-635-3061</a> and leave a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
                 <p><a data-internal="true" href="/vote/auth/verify-code" class="already-have-voter-code">{{#_}}I already have a voter code{{/_}}</a></p>
             </div>
         </div>
