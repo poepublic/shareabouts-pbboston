@@ -8,7 +8,7 @@
 
         <p>{{#_}}<a href="/vote/ballot" data-internal="true">Open your ballot.</a>{{/_}}</p>
 
-        <button id="unverify-button" class="button button-primary">{{#_}}Un-verify me{{/_}}</button>
+        <button id="unverify-button" class="btn btn-primary">{{#_}}Un-verify me{{/_}}</button>
     </div>
 
     {{else}}
@@ -53,8 +53,8 @@
         <div class="auth-bottom-container">
             <button id="verify-button" class="button button-primary" type="submit">{{#_}}Continue{{/_}}</button>
 
-            <p>{{#_}}Not eligible to vote but still curious about the ballots? <a href="/vote/ballot"
-                    data-internal="true" class="dark-mode-highlight">Return to the ballot.</a>{{/_}}</p>
+            <p>{{#_}}Not eligible to vote but still curious about the ballot proposalss? <a href="/vote/ballot"
+                    data-internal="true" class="dark-mode-highlight">Preview the ballot.</a>{{/_}}</p>
         </div>
     </form>
 
@@ -72,7 +72,7 @@
                 data-error-connect="{{#_}}We couldn't connect to Boston Home right now. Please try again.{{/_}}"
                 data-error-send-failed="{{#_}}Something went wrong while sending your one-time link. Please try again.{{/_}}"></p>
 
-            <p>{{#_}}<a href="/vote/privacy" target="_blank">Read how we protect your information in our privacy policy.</a>{{/_}}</p>
+            <p>{{#_}}<a href="/vote/privacy" class="dark-mode-highlight" target="_blank">Read how we protect your information in our privacy policy.</a>{{/_}}</p>
         </div>
 
         <div class="auth-bottom-container">
@@ -82,9 +82,10 @@
             </button>
 
             <div class="auth-assistance-callout">
-                <p><strong>{{#_}}Don't have an email address, or prefer not to use Boston Home?{{/_}}</strong> {{#_}}We still want your vote. Call the Office of Participatory Budgeting at <a href="tel:617-635-3061">617-635-3061</a> and leave a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
-                <p><a data-internal="true" href="/vote/auth/verify-code" class="already-have-voter-code">{{#_}}I already have a voter code{{/_}}</a></p>
+                <p><strong>{{#_}}Don't have an email address, or prefer not to use Boston Home?{{/_}}</strong> {{#_}}We still want your vote. Call the Office of Participatory Budgeting at <a href="tel:617-635-3061" class="dark-mode-highlight">617-635-3061</a> and leave a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
             </div>
+
+            <a data-internal="true" href="/vote/auth/verify-code" class="already-have-voter-code button-secondary">{{#_}}I already have a voter code{{/_}}</a></p>
         </div>
     </form>
 
@@ -97,7 +98,7 @@
             <label for="voter-code-input" class="secondary-emphasis">{{#_}}6-character voter code:{{/_}}</label>
             <input type="text" id="voter-code-input" autocapitalize="characters" autocomplete="one-time-code" required data-validation-message="{{#_}}You must provide a voter code{{/_}}" />
 
-            <p>{{#_}}Enter the voter code you received from the Office of Participatory Budgeting.. If you did not receive a voter code, or the code you received has expired, you can request a new one by calling the Office of Participatory Budgeting at <a href="tel:617-635-3061">617-635-3061</a> and leaving a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
+            <p>{{#_}}Enter the voter code you received from the Office of Participatory Budgeting.. If you did not receive a voter code, or the code you received has expired, you can request a new one by calling the Office of Participatory Budgeting at <a href="tel:617-635-3061" class="dark-mode-highlight">617-635-3061</a> and leaving a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
         </div>
 
         <div class="auth-bottom-container">
@@ -107,7 +108,7 @@
                 <span class="disabled-label">{{#_}}Verifying...{{/_}}</span>
             </button>
 
-            <a data-internal="true" href="/vote/auth/request-link" class="need-a-voter-code">{{#_}}Access the ballot with an email address instead{{/_}}</a>
+            <a data-internal="true" href="/vote/auth/request-link" class="need-a-voter-code button-secondary">{{#_}}Access the ballot with an email address instead{{/_}}</a>
         </div>
     </form>
 
@@ -124,7 +125,7 @@
             data-error-callback-failed="{{#_}}This one-time link couldn't be verified. Please request a new one-time link by clicking below.{{/_}}"></p>
 
         <div id="auth-callback-actions" class="auth-bottom-container" hidden>
-            <a data-internal="true" href="/vote/auth/request-link">{{#_}}Get a new one-time link{{/_}}</a>
+            <a data-internal="true" href="/vote/auth/request-link" class="button-secondary">{{#_}}Get a new one-time link{{/_}}</a>
         </div>
     </div>
 
