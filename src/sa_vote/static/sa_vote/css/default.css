@@ -236,7 +236,7 @@ li.menu-item > a {
   width: fit-content;
   max-width: 50vw;
   align-content: center;
-  justify-content: left;
+  justify-content: center;
   padding: 1rem;
   gap: 1rem;
   border-radius: 1rem;
@@ -590,7 +590,7 @@ details[open]
 }
 
 #voter-attestation-checkbox {
-  border: 3px solid var(--iia-fog-grey);
+  border: 1.5px solid var(--iia-indigo-blue);
   margin-right: 0;
   height: 15px;
   width: 15px;
@@ -609,25 +609,35 @@ details[open]
 }
 
 .auth-step .button-primary,
-#unverify-button,
+.auth-step .button-secondary,
 #submit-survey {
   display: inline-block;
   text-align: center;
   text-decoration: none;
-  background-color: var(--iia-vibrant-green);
-  color: white;
   border: none;
   padding: 0.75rem;
   margin-bottom: 1.5rem;
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.3s ease;
   border-radius: 0.5rem;
 }
 
-#unverify-button, #submit-survey {
+.auth-step .button-primary {
+  background-color: var(--iia-vibrant-green);
+  color: white;
+}
+
+#submit-survey {
   background-color: var(--iia-urban-pink-alt);
+  color: white;
+}
+
+.auth-step .button-secondary {
+  border-width: 1px;
+  border-style: solid;
+  font-weight: 700;
 }
 
 /* FAQ page */
@@ -1021,7 +1031,7 @@ summary.survey-select-input,
     margin: 7vh 15vw 7vw 15vw;
   }
 
-  .auth-step .button-primary, #verify-button, #submit-survey {
+  .auth-step .button-primary, .auth-step .button-secondary, #verify-button, #submit-survey {
     font-size: 1.4rem;
     min-width: 20vw;
     width: fit-content;
@@ -1254,6 +1264,11 @@ summary.survey-select-input,
     color: var(--iia-fog-grey) !important;
   }
 
+  input[type="checkbox"],
+  input[type="radio"] {
+    background-color: transparent;
+  }
+
   input.survey-text-input,
   input.survey-number-input,
   select.survey-select-input,
@@ -1299,6 +1314,16 @@ summary.survey-select-input,
   }
 
   /* Auth */
+  .auth-step .button-primary, #submit-survey {
+    background-color: var(--iia-vibrant-green-alt);
+  }
+
+  .auth-step .button-secondary {
+    color: var(--iia-electric-purple-alt);
+    background: var(--iia-dark-blue);
+    border-width: 0;
+  }
+
   .voter-attestation-label {
     color: var(--iia-fog-grey);
   }
