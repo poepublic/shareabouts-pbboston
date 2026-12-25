@@ -218,12 +218,6 @@ li.menu-item > a {
   color: var(--iia-electric-purple);
 }
 
-
-.menu .menu-item > a {
-  font-size: 1.2rem;
-  padding: 0.5rem 1rem;
-}
-
 /* Welcome page */
 .home-header,
 .ballot-page-header {
@@ -614,13 +608,17 @@ details[open]
   border-radius: 1rem;
 }
 
-#verify-button,
+.auth-step .button-primary,
 #unverify-button,
 #submit-survey {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
   background-color: var(--iia-vibrant-green);
   color: white;
   border: none;
   padding: 0.75rem;
+  margin-bottom: 1.5rem;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -1023,16 +1021,12 @@ summary.survey-select-input,
     margin: 7vh 15vw 7vw 15vw;
   }
 
-  #verify-button, #submit-survey {
+  .auth-step .button-primary, #verify-button, #submit-survey {
     font-size: 1.4rem;
+    min-width: 20vw;
+    width: fit-content;
     align-self: center;
   }
-
-  /* Header */
-  .menu .menu-item > a.btn-secondary {
-    color: var(--iia-dark-blue);
-  }
-  
 
   /* Auth */
   .voter-attestation-label {
@@ -1106,7 +1100,7 @@ summary.survey-select-input,
   p,
   li,
   .info-text,
-  input, 
+  input,
   select,
   label,
   input {
@@ -1127,7 +1121,7 @@ summary.survey-select-input,
     gap: 1rem;
   }
 
-  #verify-button, #submit-survey {
+  .auth-step .button-primary, #submit-survey {
     font-size: 1.5rem;
   }
 
@@ -1171,7 +1165,7 @@ summary.survey-select-input,
     border: 3px solid var(--iia-dark-blue);
   }
 
-  #verify-button, #submit-survey {
+  .auth-step .button-primary, #submit-survey {
     font-size: 2rem;
   }
 
@@ -1231,7 +1225,7 @@ summary.survey-select-input,
   #app {
     background: linear-gradient(45deg, #E90055 0%, #0E0E30 50%, #0E0E30 100%);
   }
-  
+
   a.dark-mode-highlight {
     color: var(--iia-electric-purple-alt);
     background: var(--iia-dark-blue);
@@ -1285,7 +1279,7 @@ summary.survey-select-input,
 
   .selected-proposal-title {
     background: var(--iia-fog-grey);
-  } 
+  }
 
   button#submit-ballot {
     background-color: var(--iia-callout-blue);
@@ -1338,16 +1332,16 @@ summary.survey-select-input,
   .survey-page-headers {
     color: white;
   }
-  
+
   /* Header icons */
   .yield-icon-header {
     background-image: url("/static/img/other-graphics/CustomIcon_Yield_Green.svg");
   }
-  
+
   .lock-icon-header {
     background-image: url("/static/img/other-graphics/CustomIcon_Padlock_Green.svg");
   }
-  
+
   .bulb-icon-header {
     background-image: url("/static/img/iia/ProcessIcon_01_Green.svg");
   }
