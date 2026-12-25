@@ -3,12 +3,10 @@
 
     <div class="auth-step auth-current-step auth-verified-container" data-state="verified">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}You're all set to vote!{{/_}}</h1>
+            <h1 class="page-header auth-icon-header">{{#_}}You're all set to vote!{{/_}}</h1>
         </header>
 
-        <h1>{{#_}}You're all set to vote!{{/_}}</h1>
-        <p>{{#_}}<a href="/vote/ballot" data-internal="true">Vote now.</a>{{/_}}</p>
+        <p>{{#_}}<a href="/vote/ballot" data-internal="true">Open your ballot.</a>{{/_}}</p>
 
         <button id="unverify-button" class="button button-primary">{{#_}}Un-verify me{{/_}}</button>
     </div>
@@ -17,33 +15,32 @@
 
     <form class="auth-step auth-attestation-container" data-state="attesting">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}Sign up to vote!{{/_}}</h1>
+            <h1 class="auth-page-header page-header auth-icon-header">{{#_}}Confirm you can vote{{/_}}</h1>
         </header>
 
-        <div class="auth-elligibility-attestation-container">
-            <p>{{#_}}To vote in the 2026 cycle, please confirm the following:{{/_}}</p>
+        <div class="auth-eligibility-attestation-container">
+            <span class="info-text">{{#_}}To vote in the 2026 Ideas in Action cycle, you must meet all of these requirements:{{/_}}</span>
 
             <ul class="voter-attestation-list">
                 <li>
-                    {{#_}}I live in the City of Boston{{/_}}
+                    {{#_}}I live in the City of Boston,{{/_}}
                 </li>
                 <li>
-                    {{#_}}I am at least 11 years old or in the 6th grade{{/_}}
+                    {{#_}}I am at least 11 years old or in the 6th grade, and{{/_}}
                 </li>
                 <li>
-                    {{#_}}I have not voted in this year's IIA cycle{{/_}}
+                    {{#_}}I haven't voted yet in this year's Ideas in Action cycle.{{/_}}
                 </li>
             </ul>
             <label class="auth-checkbox-label voter-attestation-label" for="voter-attestation-checkbox">
                 <input type="checkbox" id="voter-attestation-checkbox" required data-validation-message="{{#_}}You must meet these eligibility requirements in order to vote{{/_}}" />
-                {{#_}}I confirm that I meet the requirements{{/_}}
+                {{#_}}I confirm that I meet these requirements{{/_}}
             </label>
             <br>
         </div>
 
         <div class="auth-neighborhood-entry-container">
-            <p>{{#_}}Select your neighborhood to continue:{{/_}}</p>
+            <label for="voter-neighborhood-input" class="info-text">{{#_}}Select your neighborhood to continue:{{/_}}</span>
 
             <select id="voter-neighborhood-input" required data-validation-message="{{#_}}You must live in one of these neighborhoods in order to vote{{/_}}">
                 <option value="" disabled selected>{{#_}}Select your neighborhood...{{/_}}</option>
@@ -57,56 +54,79 @@
             <button id="verify-button" class="button button-primary" type="submit">{{#_}}Continue{{/_}}</button>
 
             <p>{{#_}}Not eligible to vote but still curious about the ballots? <a href="/vote/ballot"
-                    data-internal="true">Return to the ballot.</a>{{/_}}</p>
+                    data-internal="true" class="dark-mode-highlight">Return to the ballot.</a>{{/_}}</p>
         </div>
     </form>
 
-    <form class="auth-step auth-request-code-container" data-state="requesting_code">
+    <form class="auth-step auth-request-link-container" data-state="requesting_link">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}Request a voter code&hellip;{{/_}}</h1>
+            <h1 class="page-header auth-icon-header">{{#_}}Verify your email to vote&hellip;{{/_}}</h1>
         </header>
 
-        <div class="auth-phone-number-container">
-            <label for="voter-phone-number-input" class="secondary-emphasis">{{#_}}Enter your phone number to receive a voter code:{{/_}}</label>
-            <input type="tel" id="voter-phone-number-input" required data-validation-message="{{#_}}You must provide a phone number to receive a voter code{{/_}}" />
+        <div class="auth-email-container">
+            <label for="voter-email-input" class="secondary-emphasis">{{#_}}Enter your email address to get a one-time link:{{/_}}</label>
+            <p>{{#_}}We'll email you a one-time link that opens your ballot. We verify voters through Boston Home, the City's resident account system.{{/_}}</p>
+            <input type="email" id="voter-email-input" autocomplete="email" required data-validation-message="{{#_}}You must provide a valid email address to receive a one-time link{{/_}}" />
+            <p id="auth-email-error" class="auth-inline-error" role="alert" hidden
+                data-error-not-configured="{{#_}}Boston Home verification isn't available right now. Please try again later or call the Office of Participatory Budgeting at 617-635-3061.{{/_}}"
+                data-error-connect="{{#_}}We couldn't connect to Boston Home right now. Please try again.{{/_}}"
+                data-error-send-failed="{{#_}}Something went wrong while sending your one-time link. Please try again.{{/_}}"></p>
 
-            <p>{{#_}}We will send a one-time voter code to this phone number. Standard messaging rates may apply. <a href="/vote/terms" target="_blank">Read about how we use your phone number in our terms of service.</a> <a href="/vote/privacy" target="_blank">Learn how we handle your data in our privacy policy.</a>{{/_}}</p>
-            <p>{{#_}}If you cannot receive text messages, or do not wish to provide your phone number, you can still request a voter code by contacting the Office of Participatory Budgeting. <a href="mailto:pb@boston.gov">Email pb@boston.gov for a code.</a>{{/_}}</p>
+            <p>{{#_}}<a href="/vote/privacy" target="_blank">Read how we protect your information in our privacy policy.</a>{{/_}}</p>
         </div>
 
         <div class="auth-bottom-container">
-            <button id="verify-button" class="button button-primary" type="submit">
-                <span class="enabled-label">{{#_}}Send me a code{{/_}}</span>
+            <button id="request-link-button" class="button button-primary" type="submit">
+                <span class="enabled-label">{{#_}}Get one-time link email{{/_}}</span>
                 <span class="disabled-label">{{#_}}Sending...{{/_}}</span>
             </button>
 
-            <a data-internal="true" href="/vote/auth/verify-code">{{#_}}I already have a voter code{{/_}}</a>
+            <div class="auth-assistance-callout">
+                <p><strong>{{#_}}Don't have an email address, or prefer not to use Boston Home?{{/_}}</strong> {{#_}}We still want your vote. Call the Office of Participatory Budgeting at <a href="tel:617-635-3061">617-635-3061</a> and leave a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
+                <p><a data-internal="true" href="/vote/auth/verify-code" class="already-have-voter-code">{{#_}}I already have a voter code{{/_}}</a></p>
+            </div>
         </div>
     </form>
 
     <form class="auth-step auth-verify-code-container" data-state="verifying_code">
         <header class="auth-header-container">
-            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}Verify your voter code&hellip;{{/_}}</h1>
+            <h1 class="page-header auth-icon-header">{{#_}}Enter your voter code&hellip;{{/_}}</h1>
         </header>
 
         <div class="auth-phone-number-container">
-            <label for="voter-code-input" class="secondary-emphasis">{{#_}}Enter your voter code:{{/_}}</label>
+            <label for="voter-code-input" class="secondary-emphasis">{{#_}}6-character voter code:{{/_}}</label>
             <input type="text" id="voter-code-input" autocapitalize="characters" autocomplete="one-time-code" required data-validation-message="{{#_}}You must provide a voter code{{/_}}" />
 
-            <p>{{#_}}Enter the voter code you received via text message. If you did not receive a voter code, or the code you received has expired, you can request a new one by providing your phone number. <a data-internal="true" href="/vote/auth/request-code">Request a new voter code.</a>{{/_}}</p>
+            <p>{{#_}}Enter the voter code you received from the Office of Participatory Budgeting.. If you did not receive a voter code, or the code you received has expired, you can request a new one by calling the Office of Participatory Budgeting at <a href="tel:617-635-3061">617-635-3061</a> and leaving a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
         </div>
 
         <div class="auth-bottom-container">
-            <button id="verify-button" class="button button-primary" type="submit">
-                <span class="enabled-label">{{#_}}Verify my code{{/_}}</span>
+            <button id="verify-code-button" class="button button-primary" type="submit"
+                data-error-unexpected="{{#_}}An unexpected error occurred. Please try again.{{/_}}">
+                <span class="enabled-label">{{#_}}Verify code and open ballot{{/_}}</span>
                 <span class="disabled-label">{{#_}}Verifying...{{/_}}</span>
             </button>
 
-            <a data-internal="true" href="/vote/auth/request-code">{{#_}}I need a voter code{{/_}}</a>
+            <a data-internal="true" href="/vote/auth/request-link" class="need-a-voter-code">{{#_}}Access the ballot with an email address instead{{/_}}</a>
         </div>
     </form>
+
+    <div class="auth-step auth-callback-container" data-state="callback">
+        <header class="auth-header-container">
+            <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
+            <h1>{{#_}}Opening your ballot&hellip;{{/_}}</h1>
+        </header>
+
+        <p id="auth-callback-status">{{#_}}Confirming your email verification with the City of Boston. We will automatically show you the ballot in just a moment.{{/_}}</p>
+        <p id="auth-callback-error" class="auth-inline-error" role="alert" hidden
+            data-error-missing-token="{{#_}}We couldn't confirm your email verification. Please request a new one-time link by clicking below.{{/_}}"
+            data-error-session-failed="{{#_}}We couldn't verify your session. Please request a new one-time link by clicking below.{{/_}}"
+            data-error-callback-failed="{{#_}}This one-time link couldn't be verified. Please request a new one-time link by clicking below.{{/_}}"></p>
+
+        <div id="auth-callback-actions" class="auth-bottom-container" hidden>
+            <a data-internal="true" href="/vote/auth/request-link">{{#_}}Get a new one-time link{{/_}}</a>
+        </div>
+    </div>
 
     {{/if}}
 </div>
