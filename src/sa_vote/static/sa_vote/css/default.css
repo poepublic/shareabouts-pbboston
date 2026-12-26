@@ -745,6 +745,16 @@ input[type="checkbox"].survey-checklist-item-checkbox {
 }
 
 /* Success/survey page */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#survey-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+#survey-section, #newsletter-section, #share-section {
+  scroll-margin-top: calc(var(--banner-height, 5rem) + 1rem);
+}
+
 .next-steps, .survey, .newsletter-signup, .share-promo {
   background: white;
   padding: 2rem;
