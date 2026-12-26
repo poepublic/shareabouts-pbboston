@@ -714,14 +714,20 @@ input[type="checkbox"].survey-checklist-item-checkbox {
 }
 
 .survey-checklist-item-title {
-  font-size: 1.5rem;
+  font-size: 1rem;
   font-weight: 600;
-  text-transform: none;
 }
 
 .survey-checklist-item-description {
   font-weight: normal;
-  font-size: 1.2rem;
+  font-size: 1rem;
+  text-transform: none;
+}
+
+.survey-checklist-link {
+  height: fit-content;
+  width: fit-content;
+  padding: 0.25rem;
   text-transform: none;
 }
 
@@ -1131,8 +1137,16 @@ summary.survey-select-input,
   }
 
   .survey-checklist-item-checkbox-label {
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+  }
+
+  .survey-checklist-item-title {
+    font-size: 1.3rem;
+  }
+
+  .survey-checklist-item-description {
+    font-size: 1.3rem;
   }
 }
 
