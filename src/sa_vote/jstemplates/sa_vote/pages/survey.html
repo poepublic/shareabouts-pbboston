@@ -5,8 +5,8 @@
         <p>{{#_}}Your ballot has been counted. Before you go, here are four ways to make an even bigger impact:{{/_}}</p>
     </div>
 
-    <div class="next-steps">
-        <h2 class="survey-page-headers">{{#_}}Next steps{{/_}} <span class="survey-checklist-count" aria-live="polite"></span></h2>
+    <section class="next-steps" aria-labelledby="next-steps-header">
+        <h2 id="next-steps-header" class="survey-page-headers">{{#_}}Next steps{{/_}} <span class="survey-checklist-count" aria-live="polite"></span></h2>
         <ul class="survey-checklist">
             <li class="survey-checklist-item">
                 <input type="checkbox" id="survey-checkbox" class="survey-checklist-item-checkbox">
@@ -14,10 +14,10 @@
                     <label for="survey-checkbox" class="survey-checklist-item-checkbox-label">
                         <div class="survey-checkbox-item-info">
                             <span class="survey-checklist-item-title">{{#_}}Complete the anonymous demographic survey{{/_}}</span>
-                            <p class="survey-checklist-item-description">Answer four quick, optional questions to help the City understand who is participating in Ideas in Action.</p>
+                            <p class="survey-checklist-item-description">{{#_}}Answer four quick, optional questions to help the City understand who is participating in Ideas in Action.{{/_}}</p>
                         </div>
                     </label>
-                    <a class="dark-mode-highlight survey-checklist-link" href="#survey-section">Take survey</a>
+                    <a class="dark-mode-highlight survey-checklist-link" href="#survey-section">{{#_}}Take survey{{/_}}</a>
                 </div>
             </li>
 
@@ -27,10 +27,10 @@
                     <label for="newsletter-checkbox" class="survey-checklist-item-checkbox-label">
                         <div class="survey-checkbox-item-info">
                             <span class="survey-checklist-item-title">{{#_}}Sign up for our newsletter{{/_}}</span>
-                            <p class="survey-checklist-item-description">Enter your email to stay updated on the progress of the projects you voted for.</p>
+                            <p class="survey-checklist-item-description">{{#_}}Enter your email to stay updated on the progress of the projects you voted for.{{/_}}</p>
                         </div>
                     </label>
-                    <a class="dark-mode-highlight survey-checklist-link" href="#newsletter-section">Sign up</a>
+                    <a class="dark-mode-highlight survey-checklist-link" href="#newsletter-section">{{#_}}Sign up{{/_}}</a>
                 </div>
             </li>
 
@@ -40,11 +40,11 @@
                     <label for="profile-checkbox" class="survey-checklist-item-checkbox-label">
                         <div class="survey-checkbox-item-info">
                             <span class="survey-checklist-item-title">{{#_}}Finish setting up your Boston Home profile{{/_}}</span>
-                            <p class="survey-checklist-item-description">You started a Boston Home account when you verified your email. Add your name and username to use one login across City of Boston services.</p>
+                            <p class="survey-checklist-item-description">{{#_}}You started a Boston Home account when you verified your email. Add your name and username to use one login across City of Boston services.{{/_}}</p>
                         </div>
                     </label>
                     {{! TODO: add href once we have the Boston Home profile URL }}
-                    <a class="dark-mode-highlight survey-checklist-link">Complete profile</a>
+                    <a class="dark-mode-highlight survey-checklist-link">{{#_}}Complete profile{{/_}}</a>
                 </div>
             </li>
 
@@ -54,17 +54,17 @@
                     <label for="share-checkbox" class="survey-checklist-item-checkbox-label">
                         <div class="survey-checkbox-item-info">
                             <span class="survey-checklist-item-title">{{#_}}Share Ideas in Action with your community{{/_}}</span>
-                            <p class="survey-checklist-item-description">Invite neighbors, friends, and family to help decide how the City spends $2 million.</p>
+                            <p class="survey-checklist-item-description">{{#_}}Invite neighbors, friends, and family to help decide how the City spends $2 million.{{/_}}</p>
                         </div>
                     </label>
-                    <a class="dark-mode-highlight survey-checklist-link" href="#share-section">Share</a>
+                    <a class="dark-mode-highlight survey-checklist-link" href="#share-section">{{#_}}Share{{/_}}</a>
                 </div>
             </li>
         </ul>
-    </div>
+    </section>
 
-    <div id="survey-section" class="survey" tabindex="-1">
-        <h2 class="survey-page-headers">{{#_}}Optional Survey{{/_}}</h2>
+    <section id="survey-section" class="survey" tabindex="-1" aria-labelledby="survey-header">
+        <h2 id="survey-header" class="survey-page-headers">{{#_}}Optional Survey{{/_}}</h2>
         <p>{{#_}}Please answer a few short questions to help the City of Boston understand who is participating and how.
             Your responses to the questions below will be anonymous. <strong>You can skip any questions you do not want
                 to answer.</strong>{{/_}}</p>
@@ -172,9 +172,9 @@
                 </select>
             </div>
         </form>
-    </div>
-    <div id="newsletter-section" class="newsletter-signup" tabindex="-1">
-        <h2 class="survey-page-headers">{{#_}}Stay updated!{{/_}}</h2>
+    </section>
+    <section id="newsletter-section" class="newsletter-signup" tabindex="-1" aria-labelledby="newsletter-header">
+        <h2 id="newsletter-header" class="survey-page-headers">{{#_}}Stay updated!{{/_}}</h2>
         <p>{{#_}}If you are interested in receiving our newsletter with important PB
             updates, share your email address below. Your email address will not be connected with your vote or
             your answers to the questions above.{{/_}}</p>
@@ -182,7 +182,7 @@
         <label for="newsletter-email-input">{{#_}}Your email address:{{/_}}</label>
         <input type="email" id="newsletter-email-input" class="survey-text-input" name="private_newsletter-email"
             form="survey-form">
-    </div>
+    </section>
     <button type="submit" form="survey-form" class="ballot-vote-button btn btn-primary"
         id="submit-survey">{{#_}}Submit{{/_}}</button>
     <p class="survey-submitted-message" hidden>{{#_}}Thank you! Your survey has been submitted.{{/_}}</p>
