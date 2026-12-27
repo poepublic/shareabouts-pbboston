@@ -177,7 +177,7 @@ class VerifyCodeTestViewUnitTests(SimpleTestCase):
         verify_code_test(request)
         self.assertTrue(request.session.get('voter_verified'))
 
-    def test_valid_code_sets_voter_id_hash_on_session(self):
+    def test_valid_code_sets_voter_id_on_session(self):
         from sa_vote.views import verify_code_test, normalize_phone_number
         request = RequestFactory().get('/', {'code': '123456'})
         request.session = {}
@@ -185,7 +185,7 @@ class VerifyCodeTestViewUnitTests(SimpleTestCase):
 
         expected_id = normalize_phone_number('1', '555-123-4567')
         expected_hash = sha256(expected_id.encode('utf-8')).hexdigest()
-        self.assertEqual(request.session.get('voter_id_hash'), expected_hash)
+        self.assertEqual(request.session.get('voter_id'), expected_hash)
 
     def test_invalid_code_returns_404(self):
         from sa_vote.views import verify_code_test
@@ -201,7 +201,7 @@ class VerifyCodeTestViewUnitTests(SimpleTestCase):
         request = RequestFactory().get('/', {'code': 'wrong'})
         request.session = {}
         verify_code_test(request)
-        self.assertNotIn('voter_id_hash', request.session)
+        self.assertNotIn('voter_id', request.session)
         self.assertNotIn('voter_verified', request.session)
 
     def test_missing_code_returns_400(self):
@@ -232,17 +232,17 @@ class UnverifyViewUnitTests(SimpleTestCase):
         response = unverify(request)
         self.assertEqual(response.status_code, 204)
 
-    def test_clears_voter_id_hash_from_session(self):
+    def test_clears_voter_id_from_session(self):
         from sa_vote.views import unverify
         request = RequestFactory().get('/')
-        request.session = {'voter_id_hash': 'abc123', 'voter_verified': True}
+        request.session = {'voter_id': 'abc123', 'voter_verified': True}
         unverify(request)
-        self.assertNotIn('voter_id_hash', request.session)
+        self.assertNotIn('voter_id', request.session)
 
     def test_clears_voter_verified_from_session(self):
         from sa_vote.views import unverify
         request = RequestFactory().get('/')
-        request.session = {'voter_id_hash': 'abc123', 'voter_verified': True}
+        request.session = {'voter_id': 'abc123', 'voter_verified': True}
         unverify(request)
         self.assertNotIn('voter_verified', request.session)
 
@@ -308,8 +308,9 @@ class VerifyCodeUnitTests(SimpleTestCase):
         request.session = {}
         response = verify_code(request)
         self.assertEqual(response.status_code, 204)
-        self.assertEqual(request.session.get('voter_id_hash'), 'hashed_voter_id')
+        self.assertEqual(request.session.get('voter_id'), 'hashed_voter_id')
         self.assertTrue(request.session.get('voter_verified'))
+        self.assertEqual(request.session.get('voter_auth_method'), 'manual_code')
 
     def test_code_is_case_insensitive_and_whitespace_stripped(self):
         from sa_vote.views import verify_code
@@ -323,7 +324,7 @@ class VerifyCodeUnitTests(SimpleTestCase):
         request.session = {}
         response = verify_code(request)
         self.assertEqual(response.status_code, 204)
-        self.assertEqual(request.session.get('voter_id_hash'), 'hashed_voter_id')
+        self.assertEqual(request.session.get('voter_id'), 'hashed_voter_id')
         self.assertTrue(request.session.get('voter_verified'))
 
     def test_post_form_encoded_code_supported(self):
@@ -337,7 +338,7 @@ class VerifyCodeUnitTests(SimpleTestCase):
         request.session = {}
         response = verify_code(request)
         self.assertEqual(response.status_code, 204)
-        self.assertEqual(request.session.get('voter_id_hash'), 'hashed_form_id')
+        self.assertEqual(request.session.get('voter_id'), 'hashed_form_id')
         self.assertTrue(request.session.get('voter_verified'))
 
     def test_rate_limit_blocks_excessive_verify_requests(self):
@@ -373,12 +374,26 @@ class GenerateCodeUnitTests(SimpleTestCase):
         self.factory = RequestFactory()
         cache.clear()
 
+    @patch('sa_vote.views.send_verification_sms')
+    def test_disabled_by_default_returns_404_without_sending_sms(self, mock_sms):
+        from sa_vote.views import generate_code
+        request = self.factory.post(
+            '/vote/generate-code',
+            data=json.dumps({'phone_number': '555-123-4567'}),
+            content_type='application/json'
+        )
+        response = generate_code(request)
+        self.assertEqual(response.status_code, 404)
+        mock_sms.assert_not_called()
+
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     def test_non_post_returns_405(self):
         from sa_vote.views import generate_code
         request = self.factory.get('/vote/generate-code')
         response = generate_code(request)
         self.assertEqual(response.status_code, 405)
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     def test_missing_phone_number_returns_400(self):
         from sa_vote.views import generate_code
         request = self.factory.post(
@@ -391,6 +406,7 @@ class GenerateCodeUnitTests(SimpleTestCase):
         data = json.loads(response.content)
         self.assertIn('error', data)
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     def test_invalid_phone_number_returns_400(self):
         from sa_vote.views import generate_code
         request = self.factory.post(
@@ -401,6 +417,7 @@ class GenerateCodeUnitTests(SimpleTestCase):
         response = generate_code(request)
         self.assertEqual(response.status_code, 400)
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_already_voted_phone_number_returns_403(self, mock_get):
         from sa_vote.views import generate_code
@@ -416,6 +433,7 @@ class GenerateCodeUnitTests(SimpleTestCase):
         data = json.loads(response.content)
         self.assertIn('already been submitted', data.get('error', ''))
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_upstream_api_failure_returns_502(self, mock_get):
         from sa_vote.views import generate_code
@@ -429,6 +447,7 @@ class GenerateCodeUnitTests(SimpleTestCase):
         response = generate_code(request)
         self.assertEqual(response.status_code, 502)
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_vote.views.send_verification_sms')
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_successful_generation_stores_in_cache_and_sends_sms(self, mock_get, mock_sms):
@@ -455,6 +474,7 @@ class GenerateCodeUnitTests(SimpleTestCase):
         expected_hash = sha256('+15551234567'.encode('utf-8')).hexdigest()
         self.assertEqual(cache.get(f'voter_code:{sent_code}'), expected_hash)
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_vote.views.send_verification_sms')
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_twilio_failure_returns_502(self, mock_get, mock_sms):
@@ -472,6 +492,7 @@ class GenerateCodeUnitTests(SimpleTestCase):
         data = json.loads(response.content)
         self.assertIn('Failed to send verification SMS', data.get('error', ''))
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_vote.views.send_verification_sms')
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_rate_limit_blocks_excessive_requests(self, mock_get, mock_sms):
@@ -657,7 +678,7 @@ class VerifyCodeTestIntegrationTests(SimpleTestCase):
         response = client.get('/vote/verify-code-test', {'code': '123456'})
         self.assertEqual(response.status_code, 204)
         self.assertTrue(client.session.get('voter_verified'))
-        self.assertIsNotNone(client.session.get('voter_id_hash'))
+        self.assertIsNotNone(client.session.get('voter_id'))
 
     def test_invalid_code_via_url(self):
         client = Client()
@@ -674,9 +695,10 @@ class VerifyCodeTestIntegrationTests(SimpleTestCase):
         # Then unverify
         response = client.get('/vote/unverify')
         self.assertEqual(response.status_code, 204)
-        self.assertIsNone(client.session.get('voter_id_hash'))
+        self.assertIsNone(client.session.get('voter_id'))
         self.assertIsNone(client.session.get('voter_verified'))
 
+    @override_settings(ENABLE_SMS_VOTER_CODES=True)
     @patch('sa_vote.views.send_verification_sms')
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_generate_and_verify_code_flow_via_urls(self, mock_get, mock_sms):
@@ -702,7 +724,7 @@ class VerifyCodeTestIntegrationTests(SimpleTestCase):
         self.assertEqual(ver_res.status_code, 204)
         self.assertTrue(client.session.get('voter_verified'))
         expected_hash = sha256('+15559876543'.encode('utf-8')).hexdigest()
-        self.assertEqual(client.session.get('voter_id_hash'), expected_hash)
+        self.assertEqual(client.session.get('voter_id'), expected_hash)
 
 
 class ShareaboutsApiTests(SimpleTestCase):
@@ -787,7 +809,7 @@ class SubmitBallotTests(SimpleTestCase):
     def test_get_request_returns_405(self):
         from sa_vote.views import submit_ballot
         request = self.factory.get('/vote/api/submit-ballot')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 405)
 
@@ -811,7 +833,7 @@ class SubmitBallotTests(SimpleTestCase):
             data='not valid json',
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
@@ -824,7 +846,7 @@ class SubmitBallotTests(SimpleTestCase):
             data=json.dumps({'proposals': []}),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
@@ -837,7 +859,7 @@ class SubmitBallotTests(SimpleTestCase):
             data=json.dumps({'proposals': ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']}),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
@@ -850,7 +872,7 @@ class SubmitBallotTests(SimpleTestCase):
             data=json.dumps({'proposals': ['immigration-legal-defense', 'immigration-legal-defense']}),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
@@ -863,7 +885,7 @@ class SubmitBallotTests(SimpleTestCase):
             data=json.dumps({'proposals': ['invalid-slug-xyz']}),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
@@ -874,7 +896,7 @@ class SubmitBallotTests(SimpleTestCase):
         from sa_vote.views import submit_ballot
         mock_get.return_value = {
             'metadata': {'length': 1},
-            'results': [{'id': 100, 'id_hash': 'test_hash'}]
+            'results': [{'id': 100, 'voter_id': 'test_hash'}]
         }
 
         request = self.factory.post(
@@ -882,7 +904,7 @@ class SubmitBallotTests(SimpleTestCase):
             data=json.dumps(self.valid_payload),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
         self.assertEqual(response.status_code, 409)
         data = json.loads(response.content)
@@ -900,7 +922,7 @@ class SubmitBallotTests(SimpleTestCase):
             data=json.dumps(self.valid_payload),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_ballot(request)
 
         self.assertEqual(response.status_code, 201)
@@ -909,13 +931,13 @@ class SubmitBallotTests(SimpleTestCase):
 
         # Verify session is still intact for survey
         self.assertTrue(request.session.get('voter_verified'))
-        self.assertEqual(request.session.get('voter_id_hash'), 'test_hash')
+        self.assertEqual(request.session.get('voter_id'), 'test_hash')
 
         # Verify payload sent to create
         mock_create.assert_called_once()
         args, kwargs = mock_create.call_args
         sent_payload = kwargs.get('json')
-        self.assertEqual(sent_payload['id_hash'], 'test_hash')
+        self.assertEqual(sent_payload['voter_id'], 'test_hash')
         self.assertEqual(sent_payload['anonymous_proposals'], ['immigration-legal-defense'])
         self.assertIn('lang', sent_payload)
 
@@ -930,7 +952,7 @@ class SubmitSurveyTests(SimpleTestCase):
     def test_get_request_returns_405(self):
         from sa_vote.views import submit_survey
         request = self.factory.get('/vote/api/submit-survey')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_survey(request)
         self.assertEqual(response.status_code, 405)
 
@@ -954,7 +976,7 @@ class SubmitSurveyTests(SimpleTestCase):
             data='not valid json',
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_survey(request)
         self.assertEqual(response.status_code, 400)
 
@@ -963,7 +985,7 @@ class SubmitSurveyTests(SimpleTestCase):
         from sa_vote.views import submit_survey
         mock_get.return_value = {
             'metadata': {'length': 1},
-            'results': [{'id': 200, 'id_hash': 'test_hash'}]
+            'results': [{'id': 200, 'voter_id': 'test_hash'}]
         }
 
         request = self.factory.post(
@@ -971,7 +993,7 @@ class SubmitSurveyTests(SimpleTestCase):
             data=json.dumps(self.valid_payload),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = submit_survey(request)
         self.assertEqual(response.status_code, 409)
         data = json.loads(response.content)
@@ -989,22 +1011,23 @@ class SubmitSurveyTests(SimpleTestCase):
             data=json.dumps(self.valid_payload),
             content_type='application/json'
         )
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash', 'voter_auth_method': 'strivacity'}
         response = submit_survey(request)
 
         self.assertEqual(response.status_code, 201)
         data = json.loads(response.content)
         self.assertEqual(data.get('status'), 'success')
 
-        # Verify session is invalidated
+        # Verify session is invalidated without touching external IdP state
         self.assertNotIn('voter_verified', request.session)
-        self.assertNotIn('voter_id_hash', request.session)
+        self.assertNotIn('voter_id', request.session)
+        self.assertNotIn('voter_auth_method', request.session)
 
         # Verify payload sent to create
         mock_create.assert_called_once()
         args, kwargs = mock_create.call_args
         sent_payload = kwargs.get('json')
-        self.assertEqual(sent_payload['id_hash'], 'test_hash')
+        self.assertEqual(sent_payload['voter_id'], 'test_hash')
         self.assertEqual(sent_payload['anonymous_age'], 30)
         self.assertEqual(sent_payload['anonymous_neighborhood'], 'Dorchester')
         self.assertEqual(sent_payload['anonymous_income'], '50k-75k')
@@ -1027,7 +1050,7 @@ class CheckBallotTests(SimpleTestCase):
         data = json.loads(response.content)
         self.assertIn('error', data)
 
-    def test_unverified_session_missing_id_hash_returns_403(self):
+    def test_unverified_session_missing_voter_id_returns_403(self):
         from sa_vote.views import check_ballot
         request = self.factory.get('/vote/api/check-ballot')
         request.session = {'voter_verified': True}
@@ -1042,7 +1065,7 @@ class CheckBallotTests(SimpleTestCase):
         mock_get.side_effect = Exception('Upstream timeout')
 
         request = self.factory.get('/vote/api/check-ballot')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_ballot(request)
         self.assertEqual(response.status_code, 502)
         data = json.loads(response.content)
@@ -1053,16 +1076,16 @@ class CheckBallotTests(SimpleTestCase):
         from sa_vote.views import check_ballot
         mock_get.return_value = {
             'metadata': {'length': 1},
-            'results': [{'id': 100, 'id_hash': 'test_hash'}]
+            'results': [{'id': 100, 'voter_id': 'test_hash'}]
         }
 
         request = self.factory.get('/vote/api/check-ballot')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_ballot(request)
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertEqual(data, {'exists': True})
-        mock_get.assert_called_once_with('ballots', id_hash='test_hash')
+        mock_get.assert_called_once_with('ballots', voter_id='test_hash')
 
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_ballot_does_not_exist_returns_false(self, mock_get):
@@ -1073,12 +1096,12 @@ class CheckBallotTests(SimpleTestCase):
         }
 
         request = self.factory.get('/vote/api/check-ballot')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_ballot(request)
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertEqual(data, {'exists': False})
-        mock_get.assert_called_once_with('ballots', id_hash='test_hash')
+        mock_get.assert_called_once_with('ballots', voter_id='test_hash')
 
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_processing_error_returns_500(self, mock_get):
@@ -1086,7 +1109,7 @@ class CheckBallotTests(SimpleTestCase):
         mock_get.return_value = {'results': 12345}
 
         request = self.factory.get('/vote/api/check-ballot')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_ballot(request)
         self.assertEqual(response.status_code, 500)
         data = json.loads(response.content)
@@ -1108,7 +1131,7 @@ class CheckSurveyTests(SimpleTestCase):
         data = json.loads(response.content)
         self.assertIn('error', data)
 
-    def test_unverified_session_missing_id_hash_returns_403(self):
+    def test_unverified_session_missing_voter_id_returns_403(self):
         from sa_vote.views import check_survey
         request = self.factory.get('/vote/api/check-survey')
         request.session = {'voter_verified': True}
@@ -1123,7 +1146,7 @@ class CheckSurveyTests(SimpleTestCase):
         mock_get.side_effect = Exception('Upstream timeout')
 
         request = self.factory.get('/vote/api/check-survey')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_survey(request)
         self.assertEqual(response.status_code, 502)
         data = json.loads(response.content)
@@ -1134,16 +1157,16 @@ class CheckSurveyTests(SimpleTestCase):
         from sa_vote.views import check_survey
         mock_get.return_value = {
             'metadata': {'length': 1},
-            'results': [{'id': 200, 'id_hash': 'test_hash'}]
+            'results': [{'id': 200, 'voter_id': 'test_hash'}]
         }
 
         request = self.factory.get('/vote/api/check-survey')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_survey(request)
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertEqual(data, {'exists': True})
-        mock_get.assert_called_once_with('surveys', id_hash='test_hash')
+        mock_get.assert_called_once_with('surveys', voter_id='test_hash')
 
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_survey_does_not_exist_returns_false(self, mock_get):
@@ -1154,12 +1177,12 @@ class CheckSurveyTests(SimpleTestCase):
         }
 
         request = self.factory.get('/vote/api/check-survey')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_survey(request)
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertEqual(data, {'exists': False})
-        mock_get.assert_called_once_with('surveys', id_hash='test_hash')
+        mock_get.assert_called_once_with('surveys', voter_id='test_hash')
 
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_processing_error_returns_500(self, mock_get):
@@ -1167,7 +1190,7 @@ class CheckSurveyTests(SimpleTestCase):
         mock_get.return_value = {'results': 12345}
 
         request = self.factory.get('/vote/api/check-survey')
-        request.session = {'voter_verified': True, 'voter_id_hash': 'test_hash'}
+        request.session = {'voter_verified': True, 'voter_id': 'test_hash'}
         response = check_survey(request)
         self.assertEqual(response.status_code, 500)
         data = json.loads(response.content)
@@ -1209,7 +1232,7 @@ class SubmitIntegrationTests(SimpleTestCase):
 
         # Verified session is now cleared
         self.assertIsNone(client.session.get('voter_verified'))
-        self.assertIsNone(client.session.get('voter_id_hash'))
+        self.assertIsNone(client.session.get('voter_id'))
 
     @patch('sa_util.api.ShareaboutsApi.get')
     def test_check_ballot_via_client(self, mock_get):
@@ -1258,3 +1281,158 @@ class SubmitIntegrationTests(SimpleTestCase):
         res_found = client.get('/vote/api/check-survey')
         self.assertEqual(res_found.status_code, 200)
         self.assertEqual(json.loads(res_found.content), {'exists': True})
+
+
+class UnverifyTests(SimpleTestCase):
+    """Unit tests for the /vote/unverify endpoint."""
+
+    def test_unverify_clears_voter_session_keys_including_auth_method(self):
+        from sa_vote.views import unverify
+        request = RequestFactory().post('/vote/unverify')
+        request.session = {
+            'voter_id': 'user-sub-1234',
+            'voter_verified': True,
+            'voter_auth_method': 'strivacity',
+            'unrelated_key': 'keep-me',
+        }
+
+        response = unverify(request)
+        self.assertEqual(response.status_code, 204)
+        self.assertNotIn('voter_id', request.session)
+        self.assertNotIn('voter_verified', request.session)
+        self.assertNotIn('voter_auth_method', request.session)
+        self.assertEqual(request.session.get('unrelated_key'), 'keep-me')
+
+
+class StrivacitySessionTests(SimpleTestCase):
+    """Unit tests for the Strivacity ID token verification and session bridge."""
+
+    ISSUER = 'https://strivacity-dev.boston.gov'
+    CLIENT_ID = 'test-client-id'
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        cls.private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        cls.public_key = cls.private_key.public_key()
+        cls.wrong_private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    def setUp(self):
+        cache.clear()
+
+    def _make_token(self, claims=None, key=None):
+        import time
+        import jwt
+        now = int(time.time())
+        payload = {
+            'iss': self.ISSUER,
+            'aud': self.CLIENT_ID,
+            'sub': 'user-sub-1234',
+            'email': 'voter@example.com',
+            'iat': now,
+            'exp': now + 300,
+        }
+        if claims:
+            payload.update(claims)
+        return jwt.encode(payload, key or self.private_key, algorithm='RS256')
+
+    @override_settings(STRIVACITY_ISSUER=ISSUER, STRIVACITY_CLIENT_ID=CLIENT_ID)
+    @patch('sa_util.api.ShareaboutsApi.get')
+    @patch('sa_vote.views.get_strivacity_jwks_uri', return_value='https://strivacity-dev.boston.gov/oauth2/jwks')
+    @patch('jwt.PyJWKClient')
+    def test_valid_id_token_with_trailing_slash_sets_session_and_returns_claims(self, mock_jwk_client, mock_jwks_uri, mock_api_get):
+        mock_signing_key = MagicMock()
+        mock_signing_key.key = self.public_key
+        mock_jwk_client.return_value.get_signing_key_from_jwt.return_value = mock_signing_key
+        mock_api_get.side_effect = [
+            {'results': []},
+            {'results': [{'id': 42}]},
+        ]
+
+        token = self._make_token({'iss': f'{self.ISSUER}/', 'account_type': 'guest'})
+        client = Client()
+        with override_settings(SHAREABOUTS={**settings.SHAREABOUTS, 'BALLOTBOX_KEY': 'test-key'}):
+            res = client.post(
+                '/vote/auth/strivacity-session',
+                data=json.dumps({'id_token': token}),
+                content_type='application/json',
+            )
+
+        self.assertEqual(res.status_code, 200)
+        data = json.loads(res.content)
+        self.assertEqual(data['status'], 'ok')
+        self.assertEqual(data['claims']['sub'], 'user-sub-1234')
+        self.assertEqual(data['claims']['email'], 'voter@example.com')
+        self.assertEqual(data['claims']['account_type'], 'guest')
+        self.assertFalse(data['has_voted'])
+        self.assertTrue(data['has_survey'])
+
+        self.assertEqual(client.session.get('voter_id'), 'user-sub-1234')
+        self.assertTrue(client.session.get('voter_verified'))
+        self.assertEqual(client.session.get('voter_auth_method'), 'strivacity')
+
+    @override_settings(STRIVACITY_ISSUER=ISSUER, STRIVACITY_CLIENT_ID=CLIENT_ID)
+    @patch('sa_util.api.ShareaboutsApi.get')
+    @patch('sa_vote.views.get_strivacity_jwks_uri', return_value='https://strivacity-dev.boston.gov/oauth2/jwks')
+    @patch('jwt.PyJWKClient')
+    def test_valid_id_token_without_trailing_slash_in_iss(self, mock_jwk_client, mock_jwks_uri, mock_api_get):
+        mock_signing_key = MagicMock()
+        mock_signing_key.key = self.public_key
+        mock_jwk_client.return_value.get_signing_key_from_jwt.return_value = mock_signing_key
+        mock_api_get.side_effect = [
+            {'results': [{'id': 99}]},
+            {'results': []},
+        ]
+
+        token = self._make_token({'iss': self.ISSUER})
+        client = Client()
+        with override_settings(SHAREABOUTS={**settings.SHAREABOUTS, 'BALLOTBOX_KEY': 'test-key'}):
+            res = client.post(
+                '/vote/auth/strivacity-session',
+                data=json.dumps({'id_token': token}),
+                content_type='application/json',
+            )
+
+        self.assertEqual(res.status_code, 200)
+        data = json.loads(res.content)
+        self.assertTrue(data['has_voted'])
+        self.assertFalse(data['has_survey'])
+        self.assertEqual(client.session.get('voter_auth_method'), 'strivacity')
+
+    @override_settings(STRIVACITY_ISSUER=ISSUER, STRIVACITY_CLIENT_ID=CLIENT_ID)
+    def test_missing_id_token_returns_403(self):
+        client = Client()
+        res = client.post(
+            '/vote/auth/strivacity-session',
+            data=json.dumps({}),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 403)
+        self.assertIsNone(client.session.get('voter_verified'))
+
+    @override_settings(STRIVACITY_ISSUER=ISSUER, STRIVACITY_CLIENT_ID=CLIENT_ID)
+    @patch('sa_vote.views.get_strivacity_jwks_uri', return_value='https://strivacity-dev.boston.gov/oauth2/jwks')
+    @patch('jwt.PyJWKClient')
+    def test_expired_wrong_audience_and_bad_signature_return_403(self, mock_jwk_client, mock_jwks_uri):
+        import time
+        mock_signing_key = MagicMock()
+        mock_signing_key.key = self.public_key
+        mock_jwk_client.return_value.get_signing_key_from_jwt.return_value = mock_signing_key
+
+        client = Client()
+        bad_tokens = [
+            self._make_token({'exp': int(time.time()) - 60}),
+            self._make_token({'aud': 'wrong-client'}),
+            self._make_token({'iss': 'https://evil.example.com'}),
+            self._make_token(key=self.wrong_private_key),
+            'not-a-jwt',
+        ]
+        for bad_token in bad_tokens:
+            res = client.post(
+                '/vote/auth/strivacity-session',
+                data=json.dumps({'id_token': bad_token}),
+                content_type='application/json',
+            )
+            self.assertEqual(res.status_code, 403)
+            self.assertIsNone(client.session.get('voter_verified'))

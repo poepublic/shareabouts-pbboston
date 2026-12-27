@@ -11,6 +11,7 @@ urlpatterns = [
     path("verify-code", views.verify_code, name="verify_code"),
     path("verify-code-test", views.verify_code_test, name="verify_code_test"),  # Only available when DEBUG=True
     path("unverify", views.unverify, name="unverify"),
+    path("auth/strivacity-session", views.strivacity_session, name="strivacity_session"),
 
     # Any paths not matched by some other explicit patter will fall back to the
     # following rules:

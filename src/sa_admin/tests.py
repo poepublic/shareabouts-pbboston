@@ -957,7 +957,7 @@ class AdminGenerateCodeTests(SimpleTestCase):
         self.assertEqual(data.get('status'), 'success')
         self.assertIsNotNone(data.get('code'))
         self.assertEqual(len(data.get('code')), 6)
-        self.assertIsNotNone(data.get('id_hash'))
+        self.assertIsNotNone(data.get('voter_id'))
         self.assertIsNotNone(data.get('expires_at'))
         from datetime import datetime
         dt = datetime.fromisoformat(data['expires_at'].replace('Z', '+00:00'))

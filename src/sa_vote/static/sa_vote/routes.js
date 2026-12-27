@@ -10,8 +10,9 @@ const Router = Backbone.Router.extend({
     'terms': 'terms',
     'ballot': 'ballot', // doesn't need to be a separate place for logged in, just dependent on user state
     'auth': 'auth',
-    'auth/request-code': 'authRequestCode',
+    'auth/request-link': 'authRequestLink',
     'auth/verify-code': 'authVerifyCode',
+    'auth/callback': 'authCallback',
     'success': 'success',
   },
 
@@ -82,12 +83,16 @@ const Router = Backbone.Router.extend({
     }
   },
 
-  authRequestCode: function () {
-    this.auth('requesting_code');
+  authRequestLink: function () {
+    this.auth('requesting_link');
   },
 
   authVerifyCode: function () {
     this.auth('verifying_code');
+  },
+
+  authCallback: function () {
+    this.appView.showAuth('callback');
   },
 
   success: function () {
