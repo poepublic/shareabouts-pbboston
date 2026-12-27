@@ -719,7 +719,7 @@ input[type="checkbox"].survey-checklist-item-checkbox {
 }
 
 .survey-checklist-item-title {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .survey-checklist-item-description {
@@ -764,12 +764,6 @@ a.survey-checklist-link:focus-visible {
 }
 
 /* Success/survey page */
-@media (prefers-reduced-motion: no-preference) {
-  html:has(#survey-page) {
-    scroll-behavior: smooth;
-  }
-}
-
 #survey-section, #newsletter-section, #share-section {
   scroll-margin-top: calc(var(--banner-height, 5rem) + 1rem);
 }

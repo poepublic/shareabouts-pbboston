@@ -2,12 +2,21 @@ export const SurveyView = Backbone.View.extend({
   events: {
     'submit #survey-form': 'submitSurvey',
     'change .survey-checklist-item-checkbox': 'updateChecklistCount',
+    'click .survey-checklist-link[href^="#"]': 'scrollToSection',
     'click .share-language-button': 'selectShareLanguage',
     'click .share-button-copy': 'copyShareLink',
   },
 
   initialize: function(options) {
     this.app = options.app;
+
+    // Start at the top when the page is refreshed
+    history.scrollRestoration = 'manual';
+  },
+
+  remove: function () {
+    history.scrollRestoration = 'auto';
+    return Backbone.View.prototype.remove.apply(this, arguments);
   },
 
   render: function() {
@@ -22,6 +31,18 @@ export const SurveyView = Backbone.View.extend({
     const $checkboxes = this.$('.survey-checklist-item-checkbox');
     const completed = $checkboxes.filter(':checked').length;
     this.$('.survey-checklist-count').text(`(${completed}/${$checkboxes.length})`);
+  },
+
+  // Scroll to the section a checklist link points to
+  scrollToSection: function (evt) {
+    evt.preventDefault();
+
+    const id = evt.currentTarget.getAttribute('href').slice(1);
+    const section = document.getElementById(id);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    section.focus({ preventScroll: true });
   },
 
   // Share details from OpenGraph tags
