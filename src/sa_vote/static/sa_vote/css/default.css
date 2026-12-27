@@ -719,14 +719,12 @@ input[type="checkbox"].survey-checklist-item-checkbox {
 }
 
 .survey-checklist-item-title {
-  font-size: 1rem;
   font-weight: 600;
 }
 
-p.survey-checklist-item-description {
+.survey-checklist-item-description {
   font-weight: normal;
   margin-bottom: 0;
-  font-size: 1rem;
   text-transform: none;
 }
 
