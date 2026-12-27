@@ -86,6 +86,8 @@
   Shareabouts.bootstrapped.neighborhoods = {{ neighborhoods|safe }};
   Shareabouts.bootstrapped.site_root = '{{ site_root }}';
   Shareabouts.bootstrapped.shareImages = {{ share_images|as_json }};
+  Shareabouts.bootstrapped.strivacity = {{ strivacity_config|as_json }};
+  Shareabouts.bootstrapped.strivacitySessionEndpoint = '{% url "strivacity_session" %}';
 </script>
 
 <script src="{% static 'js/language-picker.js' %}"></script>

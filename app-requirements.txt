@@ -34,3 +34,4 @@ python-frontmatter
 markdown
 twilio
 django-ipware
+PyJWT[crypto]

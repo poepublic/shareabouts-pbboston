@@ -44,15 +44,19 @@
         </p>
         <div class="voter-code-card">
           <div>
-            Your code to vote in Boston's Ideas in Action is:
-            <strong class="code-highlight">{{ codeData.code.toUpperCase() }}</strong>
+            Open this link to go directly to the Ideas in Action ballot:<br>
+            <a :href="directVoterVerificationUrl" target="_blank" rel="noopener noreferrer" class="voter-link">
+              {{ directVoterVerificationUrl }}
+            </a>
           </div>
 
           <div>
-            Enter the code at<br>
+            Voting on another computer or tablet? Go to
             <a :href="voterVerificationUrl" target="_blank" rel="noopener noreferrer" class="voter-link">
               {{ voterVerificationUrl }}
             </a>
+            and enter voter code:
+            <strong class="code-highlight">{{ codeData.code.toUpperCase() }}</strong>
           </div>
 
           <div class="voter-expiry">
@@ -102,6 +106,11 @@ let copyTimeout = null;
 
 const voterVerificationUrl = computed(() => {
   return `${window.location.origin}/vote/auth/verify-code`;
+});
+
+const directVoterVerificationUrl = computed(() => {
+  if (!codeData.value?.code) return '';
+  return `${voterVerificationUrl.value}?code=${encodeURIComponent(codeData.value.code.toUpperCase())}`;
 });
 
 const formattedExpiration = computed(() => {
@@ -184,7 +193,8 @@ async function generateCode() {
 async function copyInstructions() {
   if (!codeData.value) return;
 
-  const textToCopy = `Your code to vote in Boston's Ideas in Action is: ${codeData.value.code.toUpperCase()}.\n\nEnter the code at\n${voterVerificationUrl.value}\n\nThis code will expire: ${formattedExpiration.value}`;
+  const upperCode = codeData.value.code.toUpperCase();
+  const textToCopy = `Open this link to go directly to the Ideas in Action ballot:\n${directVoterVerificationUrl.value}\n\nVoting on another computer or tablet? Go to ${voterVerificationUrl.value} and enter voter code: ${upperCode}\n\nThis code will expire: ${formattedExpiration.value}`;
 
   let success = false;
   if (navigator.clipboard && navigator.clipboard.writeText) {

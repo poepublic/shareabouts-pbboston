@@ -381,6 +381,13 @@ TWILIO_API_KEY = env.get('TWILIO_API_KEY', '')
 TWILIO_API_SECRET = env.get('TWILIO_API_SECRET', '')
 TWILIO_PHONE_NUMBER = env.get('TWILIO_PHONE_NUMBER', '')
 
+# Legacy SMS voter code generation feature flag (disabled by default)
+ENABLE_SMS_VOTER_CODES = env.get('ENABLE_SMS_VOTER_CODES', '').lower() in ('1', 'true', 'yes', 'on')
+
+# Boston Home (Strivacity) OIDC configuration for Native Journey auth
+STRIVACITY_ISSUER = env.get('STRIVACITY_ISSUER')
+STRIVACITY_CLIENT_ID = env.get('STRIVACITY_CLIENT_ID')
+
 # Error logging
 import raven
 import re
