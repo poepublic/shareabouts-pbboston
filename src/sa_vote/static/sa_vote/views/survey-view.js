@@ -1,6 +1,7 @@
 export const SurveyView = Backbone.View.extend({
   events: {
     'submit #survey-form': 'submitSurvey',
+    'change .survey-checklist-item-checkbox': 'updateChecklistCount',
     'click .share-language-button': 'selectShareLanguage',
     'click .share-button-copy': 'copyShareLink',
   },
@@ -12,7 +13,15 @@ export const SurveyView = Backbone.View.extend({
   render: function() {
     const context = _.extend({ share: this.getShareContext() }, this.options);
     this.$el.html(Handlebars.templates['sa_vote/pages/survey'](context));
+    this.updateChecklistCount();
     return this;
+  },
+
+  // Show how many next steps are checked off, e.g. "(2/4)"
+  updateChecklistCount: function () {
+    const $checkboxes = this.$('.survey-checklist-item-checkbox');
+    const completed = $checkboxes.filter(':checked').length;
+    this.$('.survey-checklist-count').text(`(${completed}/${$checkboxes.length})`);
   },
 
   // Share details from OpenGraph tags
