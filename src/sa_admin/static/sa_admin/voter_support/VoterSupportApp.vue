@@ -105,7 +105,7 @@ const copied = ref(false);
 let copyTimeout = null;
 
 const voterVerificationUrl = computed(() => {
-  return `${window.location.origin}/vote/auth/verify-code`;
+  return `${window.location.origin}/vote/session/verify-code`;
 });
 
 const directVoterVerificationUrl = computed(() => {
