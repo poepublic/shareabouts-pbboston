@@ -394,6 +394,7 @@ import re
 RAVEN_CONFIG = {
     'dsn': os.environ.get('SENTRY_DSN'),
     'public_dsn': re.sub(':[^/@]+', '', os.environ.get('SENTRY_DSN', '')),
+    'public_key': os.environ.get('SENTRY_PUBLIC_KEY'),
 }
 
 # Django Vite configuration
