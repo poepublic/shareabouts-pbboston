@@ -78,7 +78,7 @@
             <a class="btn btn-block btn-secondary" href="/vote" data-internal="true">{% translate "Home" %}</a>
           </li>
           <li class="menu-item">
-            <a class="btn btn-block btn-secondary" href="/vote/auth" data-internal="true">{% translate "Sign up to vote" %}</a>
+            <a class="btn btn-block btn-secondary" href="/vote/session" data-internal="true">{% translate "Sign up to vote" %}</a>
           </li>
           <li class="menu-item">
             <a class="btn btn-block btn-secondary" href="/vote/faq" data-internal="true">{% translate "FAQ" %}</a>
@@ -171,6 +171,7 @@
       submitSurveyEndpoint: '{% url "submit_survey" %}',
       checkSurveyEndpoint: '{% url "check_survey" %}',
       voterVerified: {{ request.session.voter_verified | default:False | as_json }},
+      voterId: {{ request.session.voter_id | default:None | as_json }},
     };
 
     function bootstrapCurrentUser(data) {

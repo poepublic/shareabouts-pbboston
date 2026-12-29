@@ -72,8 +72,10 @@ beforeAll(async () => {
     bootstrapped: {
       routePrefix: '/vote',
       voterVerified: false,
+      voterId: null,
       verifyVoterCodeEndpoint: '/vote/verify-code',
-      strivacitySessionEndpoint: '/vote/auth/strivacity-session',
+      unverifyVoterEndpoint: '/vote/unverify',
+      strivacitySessionEndpoint: '/vote/session/strivacity',
       strivacity: {
         issuer: 'https://strivacity-dev.boston.gov',
         clientId: 'test-client-id',
@@ -111,8 +113,19 @@ function createMockApp() {
   const app = {
     voterData,
     router: { navigate },
-    setVoterVerified: vi.fn((val) => {
-      globalThis.Shareabouts.bootstrapped.voterVerified = val;
+    setVoterVerified: vi.fn((val, sessionInfo = null) => {
+      globalThis.Shareabouts.bootstrapped.voterVerified = Boolean(val);
+      if (val && sessionInfo?.voter_id) {
+        globalThis.Shareabouts.bootstrapped.voterId = sessionInfo.voter_id;
+        sessionStorage.setItem('votingSession', JSON.stringify({
+          voter_id: sessionInfo.voter_id,
+          email: sessionInfo.email || null,
+          voter_code: sessionInfo.voter_code || null,
+        }));
+      } else if (!val) {
+        globalThis.Shareabouts.bootstrapped.voterId = null;
+        sessionStorage.removeItem('votingSession');
+      }
     }),
   };
   return { app, voterData, navigate };
@@ -126,9 +139,11 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
     mockFlow.session = null;
     globalThis.Shareabouts.bootstrapped.voterVerified = false;
-    window.history.replaceState({}, '', '/vote/auth');
+    globalThis.Shareabouts.bootstrapped.voterId = null;
+    window.history.replaceState({}, '', '/vote/session/start');
     globalThis.fetch = vi.fn();
     globalThis.alert = vi.fn();
     HTMLDialogElement.prototype.showModal = vi.fn();
@@ -136,17 +151,50 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     document.body.innerHTML = '<dialog id="modal-popup"></dialog><div id="app"></div>';
   });
 
-  it('registers auth, auth/request-link, auth/verify-code, and auth/callback routes (no request-code or entry)', () => {
+  it('registers session, session/start, session/request-link, session/verify-code, session/callback, and session/end routes', () => {
     const routes = Router.prototype.routes;
-    expect(routes['auth']).toBeDefined();
-    expect(routes['auth/request-link']).toBeDefined();
-    expect(routes['auth/verify-code']).toBeDefined();
-    expect(routes['auth/callback']).toBeDefined();
+    expect(routes['session']).toBeDefined();
+    expect(routes['session/start']).toBeDefined();
+    expect(routes['session/request-link']).toBeDefined();
+    expect(routes['session/verify-code']).toBeDefined();
+    expect(routes['session/callback']).toBeDefined();
+    expect(routes['session/end']).toBeDefined();
+    expect(routes['auth']).toBeUndefined();
     expect(routes['auth/request-code']).toBeUndefined();
     expect(routes['auth/entry']).toBeUndefined();
   });
 
-  it('/vote/auth saves attestation + required neighborhood to voterData and navigates to /auth/request-link', async () => {
+  it('VotingAppView enforces matching sessionStorage voter_id without calling /vote/unverify on mismatch', async () => {
+    const { VotingAppView } = await import('./voting-app-view.js');
+    const navigate = vi.fn();
+    const appView = new VotingAppView({ el: document.querySelector('#app'), router: { navigate } });
+
+    globalThis.Shareabouts.bootstrapped.voterVerified = true;
+    globalThis.Shareabouts.bootstrapped.voterId = 'voter-abc';
+
+    // New tab has empty sessionStorage: treated as unverified without unverifying Django
+    expect(appView.isVoterVerified()).toBe(false);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+
+    // Mismatched voter_id in sessionStorage: still unverified without unverifying Django
+    appView.setSessionInfo({ voter_id: 'voter-other', email: 'other@example.com' });
+    expect(appView.isVoterVerified()).toBe(false);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+
+    // Matching voter_id in sessionStorage: verified!
+    appView.setSessionInfo({ voter_id: 'voter-abc', email: 'me@example.com' });
+    expect(appView.isVoterVerified()).toBe(true);
+
+    // Explicit endSession calls /vote/unverify, clears sessionStorage, and routes to /session/start
+    globalThis.fetch.mockResolvedValueOnce({ ok: true, status: 204 });
+    await appView.endSession();
+    expect(globalThis.fetch).toHaveBeenCalledWith('/vote/unverify', { method: 'POST' });
+    expect(appView.getSessionInfo()).toBeNull();
+    expect(appView.isVoterVerified()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith('/session/start', { trigger: true });
+  });
+
+  it('/vote/session/start saves attestation + required neighborhood to voterData and navigates to /session/request-link', async () => {
     const { app, voterData, navigate } = createMockApp();
     const view = new AuthView({
       app,
@@ -168,10 +216,10 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
       has_confirmed_requirements: true,
       neighborhood: 'Dorchester',
     });
-    expect(navigate).toHaveBeenCalledWith('/auth/request-link', { trigger: false });
+    expect(navigate).toHaveBeenCalledWith('/session/request-link', { trigger: false });
   });
 
-  it('redirects unattested visits to /vote/auth/request-link back to the attestation screen', () => {
+  it('redirects unattested visits to /vote/session/request-link back to the attestation screen', () => {
     const { app } = createMockApp();
     const view = new AuthView({
       app,
@@ -208,7 +256,7 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     }).render();
     await flushPromises();
 
-    expect(globalThis.fetch).not.toHaveBeenCalledWith('/vote/auth/strivacity-session', expect.anything());
+    expect(globalThis.fetch).not.toHaveBeenCalledWith('/vote/session/strivacity', expect.anything());
     const errorEl = view.el.querySelector('#auth-email-error');
     expect(errorEl.hidden).toBe(true);
     expect(errorEl.textContent).toBe('');
@@ -251,7 +299,7 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(view.el.querySelector('form[data-state="requesting_link"] button[type="submit"]').disabled).toBe(false);
   });
 
-  it('displays OPB assistance copy (617-635-3061, City Hall) and link to /vote/auth/verify-code on /vote/auth/request-link', () => {
+  it('displays OPB assistance copy (617-635-3061, City Hall) and link to /vote/session/verify-code on /vote/session/request-link', () => {
     const { app, voterData } = createMockApp();
     voterData.set({ has_confirmed_requirements: true, neighborhood: 'East Boston' });
     mockStartSession.mockResolvedValueOnce({ screen: 'identification', forms: [] });
@@ -267,7 +315,7 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(step.textContent).toContain('617-635-3061');
     expect(step.textContent).toContain('City Hall');
     expect(step.textContent).toContain('Get one-time link email');
-    const codeLink = step.querySelector('a[href="/vote/auth/verify-code"]');
+    const codeLink = step.querySelector('a[href="/vote/session/verify-code"]');
     expect(codeLink).not.toBeNull();
   });
 
@@ -458,16 +506,17 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(redirectSpy).toHaveBeenCalledWith(enrollUrl);
   });
 
-  it('/vote/auth/callback completes PKCE exchange without local attestation and routes to /ballot when has_voted is false', async () => {
-    const { app, navigate } = createMockApp();
-    window.history.replaceState({}, '', '/vote/auth/callback?code=auth-code-123&state=state-xyz');
+  it('/vote/session/callback completes PKCE exchange without local attestation and routes to /ballot when has_voted is false', async () => {
+    const { app, voterData, navigate } = createMockApp();
+    window.history.replaceState({}, '', '/vote/session/callback?code=auth-code-123&state=state-xyz');
     mockHandleCallback.mockImplementationOnce(async () => {
       mockFlow.session = { id_token: 'mock-jwt-token' };
     });
+    voterData.set('pending_email', 'fallback@example.com');
     globalThis.fetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: async () => ({ status: 'ok', has_voted: false, has_survey: false }),
+      json: async () => ({ status: 'ok', voter_id: 'sub-123', claims: { sub: 'sub-123', email: null }, has_voted: false, has_survey: false }),
     });
 
     new AuthView({
@@ -478,23 +527,24 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     await flushPromises();
 
     expect(mockHandleCallback).toHaveBeenCalledWith(window.location.href);
-    expect(globalThis.fetch).toHaveBeenCalledWith('/vote/auth/strivacity-session', expect.objectContaining({
+    expect(globalThis.fetch).toHaveBeenCalledWith('/vote/session/strivacity', expect.objectContaining({
       method: 'POST',
     }));
-    expect(app.setVoterVerified).toHaveBeenCalledWith(true);
+    expect(app.setVoterVerified).toHaveBeenCalledWith(true, { voter_id: 'sub-123', email: 'fallback@example.com' });
+    expect(voterData.get('pending_email')).toBeUndefined();
     expect(navigate).toHaveBeenCalledWith('/ballot', { trigger: true });
   });
 
-  it('/vote/auth/callback also routes to /ballot when has_voted is true (consistent locked-ballot behavior)', async () => {
+  it('/vote/session/callback also routes to /ballot when has_voted is true (consistent locked-ballot behavior)', async () => {
     const { app, navigate } = createMockApp();
-    window.history.replaceState({}, '', '/vote/auth/callback?code=auth-code-456&state=state-xyz');
+    window.history.replaceState({}, '', '/vote/session/callback?code=auth-code-456&state=state-xyz');
     mockHandleCallback.mockImplementationOnce(async () => {
       mockFlow.session = { id_token: 'mock-jwt-token' };
     });
     globalThis.fetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: async () => ({ status: 'ok', has_voted: true, has_survey: false }),
+      json: async () => ({ status: 'ok', voter_id: 'sub-456', claims: { sub: 'sub-456', email: 'voter@example.com' }, has_voted: true, has_survey: false }),
     });
 
     new AuthView({
@@ -504,13 +554,13 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     }).render();
     await flushPromises();
 
-    expect(app.setVoterVerified).toHaveBeenCalledWith(true);
+    expect(app.setVoterVerified).toHaveBeenCalledWith(true, { voter_id: 'sub-456', email: 'voter@example.com' });
     expect(navigate).toHaveBeenCalledWith('/ballot', { trigger: true });
   });
 
-  it('/vote/auth/callback shows recovery error UI and link to request a new link when backend returns 403', async () => {
+  it('/vote/session/callback shows recovery error UI and link to request a new link when backend returns 403', async () => {
     const { app, navigate } = createMockApp();
-    window.history.replaceState({}, '', '/vote/auth/callback?code=expired&state=state-xyz');
+    window.history.replaceState({}, '', '/vote/session/callback?code=expired&state=state-xyz');
     mockHandleCallback.mockImplementationOnce(async () => {
       mockFlow.session = { id_token: 'bad-jwt' };
     });
@@ -531,10 +581,10 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(navigate).not.toHaveBeenCalled();
     const callbackStep = view.el.querySelector('[data-state="callback"]');
     expect(callbackStep).not.toBeNull();
-    expect(callbackStep.querySelector('a[href="/vote/auth/request-link"]')).not.toBeNull();
+    expect(callbackStep.querySelector('a[href="/vote/session/request-link"]')).not.toBeNull();
   });
 
-  it('/vote/auth/verify-code renders without prior local attestation', () => {
+  it('/vote/session/verify-code renders without prior local attestation', () => {
     const { app } = createMockApp();
     const view = new AuthView({
       app,
@@ -544,17 +594,18 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
 
     expect(view.currentState).toBe('verifying_code');
     expect(view.el.querySelector('[data-state="verifying_code"]').classList.contains('auth-current-step')).toBe(true);
-    const emailLink = view.el.querySelector('[data-state="verifying_code"] a[href="/vote/auth/request-link"]');
+    const emailLink = view.el.querySelector('[data-state="verifying_code"] a[href="/vote/session/request-link"]');
     expect(emailLink).not.toBeNull();
     expect(emailLink.textContent).toContain('Access the ballot with an email address instead');
   });
 
-  it('/vote/auth/verify-code?code=VALID auto-submits the code and routes to /ballot as an attestation proxy', async () => {
+  it('/vote/session/verify-code?code=VALID auto-submits the code and routes to /ballot as an attestation proxy', async () => {
     const { app, navigate } = createMockApp();
-    window.history.replaceState({}, '', '/vote/auth/verify-code?code=7F4A9C');
+    window.history.replaceState({}, '', '/vote/session/verify-code?code=7F4A9C');
     globalThis.fetch.mockResolvedValueOnce({
       ok: true,
-      status: 204,
+      status: 200,
+      json: async () => ({ voter_id: 'manual-uuid-1' }),
     });
 
     new AuthView({
@@ -568,13 +619,13 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
       method: 'POST',
       body: JSON.stringify({ code: '7F4A9C' }),
     }));
-    expect(app.setVoterVerified).toHaveBeenCalledWith(true);
+    expect(app.setVoterVerified).toHaveBeenCalledWith(true, { voter_id: 'manual-uuid-1', voter_code: '7F4A9C' });
     expect(navigate).toHaveBeenCalledWith('/ballot', { trigger: true });
   });
 
-  it('/vote/auth/verify-code?code=INVALID keeps voter unverified on verify-code with the code populated for correction', async () => {
+  it('/vote/session/verify-code?code=INVALID keeps voter unverified on verify-code with the code populated for correction', async () => {
     const { app, navigate } = createMockApp();
-    window.history.replaceState({}, '', '/vote/auth/verify-code?code=BAD123');
+    window.history.replaceState({}, '', '/vote/session/verify-code?code=BAD123');
     globalThis.fetch.mockResolvedValueOnce({
       ok: false,
       status: 404,

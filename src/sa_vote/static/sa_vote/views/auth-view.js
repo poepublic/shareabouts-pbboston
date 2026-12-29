@@ -247,7 +247,7 @@ export const AuthView = Backbone.View.extend({
       throw new Error(this._getTemplateMessage('#auth-email-error', 'errorNotConfigured'));
     }
 
-    const callbackPath = Shareabouts.Util.prefixRoute('/auth/callback');
+    const callbackPath = Shareabouts.Util.prefixRoute('/session/callback');
     const redirectUri = `${window.location.origin}${callbackPath}`;
 
     return initFlow({
@@ -307,7 +307,9 @@ export const AuthView = Backbone.View.extend({
     this._strivacitySessionPromise = (async () => {
       try {
         this.strivacityFlow = this._initStrivacitySdk();
-        this.strivacityHandler = this.strivacityFlow.login({ sdk: 'web-minimal' });
+        // Force a fresh login prompt so shared-device voters do not silently
+        // inherit a previous resident's Boston Home SSO cookie.
+        this.strivacityHandler = this.strivacityFlow.login({ sdk: 'web-minimal', prompt: 'login' });
         const state = await this.strivacityHandler.startSession();
 
         if (this.strivacityFlow?.session?.id_token) {
@@ -320,6 +322,7 @@ export const AuthView = Backbone.View.extend({
         return state;
       } catch (err) {
         this._strivacitySessionPromise = null;
+        this.strivacityHandler = null;
         if (err instanceof FallbackError) {
           this._redirectToHostedUrl(err.url.toString());
           return null;
@@ -364,14 +367,19 @@ export const AuthView = Backbone.View.extend({
    * voters see the locked-ballot state consistently across all auth methods).
    */
   _finishStrivacityVerification: async function () {
-    await this._bridgeDjangoSession();
-    this.app.setVoterVerified(true);
+    const payload = await this._bridgeDjangoSession();
+    const voterId = payload.voter_id || payload.claims?.sub || null;
+    // Prefer Strivacity's email claim when present; fall back to the trimmed
+    // email stored in localStorage when requesting the link (never stored in Django).
+    const email = payload.claims?.email || this.app.voterData.get('pending_email') || null;
+    this.app.voterData.unset('pending_email');
+    this.app.setVoterVerified(true, { voter_id: voterId, email });
     this.app.router.navigate('/ballot', { trigger: true });
   },
 
   /**
    * Completes the OAuth PKCE code exchange when Strivacity redirects back to
-   * `/vote/auth/callback` and surfaces recovery UI if verification fails.
+   * `/vote/session/callback` and surfaces recovery UI if verification fails.
    */
   _completeStrivacityCallback: async function () {
     try {
@@ -386,7 +394,7 @@ export const AuthView = Backbone.View.extend({
   },
 
   /**
-   * Supports one-tap voter support SMS links (`/vote/auth/verify-code?code=...`)
+   * Supports one-tap voter support SMS links (`/vote/session/verify-code?code=...`)
    * by populating the code input and submitting it automatically once per view.
    */
   _maybeAutoSubmitCodeFromQuery: function () {
@@ -422,7 +430,7 @@ export const AuthView = Backbone.View.extend({
 
     this.currentState = 'requesting_link';
     this.updateVisibleStep();
-    this.app.router.navigate('/auth/request-link', { trigger: false });
+    this.app.router.navigate('/session/request-link', { trigger: false });
     if (this.currentState === 'requesting_link') {
       this._ensureStrivacitySession();
     }
@@ -442,12 +450,16 @@ export const AuthView = Backbone.View.extend({
     try {
       const email = this.el.querySelector('#voter-email-input').value.trim();
 
-      if (!this.strivacityHandler) {
-        await this._ensureStrivacitySession();
-      }
+      // Always await the memoized session startup promise so submitForm never
+      // fires before startSession() has populated handler.sessionId.
+      await this._ensureStrivacitySession();
       if (!this.strivacityHandler) {
         return;
       }
+
+      // Persist trimmed email in localStorage (via voterData) so a same-device
+      // callback tab can display it if Strivacity's ID token omits claims.email.
+      this.app.voterData.set('pending_email', email);
 
       let nextState = await this.strivacityHandler.submitForm('identifier', { identifier: email });
 
@@ -525,9 +537,13 @@ export const AuthView = Backbone.View.extend({
       });
 
       if (response.ok) {
+        const data = await response.json().catch(() => ({}));
         this.currentState = 'success';
         this.updateVisibleStep();
-        this.app.setVoterVerified(true);
+        this.app.setVoterVerified(true, {
+          voter_id: data.voter_id || null,
+          voter_code: voterCode.trim().toUpperCase(),
+        });
         this.app.router.navigate('/ballot', { trigger: true });
       } else if (response.status === 404) {
         const data = await response.json();

@@ -9,10 +9,12 @@ const Router = Backbone.Router.extend({
     'privacy': 'privacy',
     'terms': 'terms',
     'ballot': 'ballot', // doesn't need to be a separate place for logged in, just dependent on user state
-    'auth': 'auth',
-    'auth/request-link': 'authRequestLink',
-    'auth/verify-code': 'authVerifyCode',
-    'auth/callback': 'authCallback',
+    'session': 'session',
+    'session/start': 'sessionStart',
+    'session/request-link': 'sessionRequestLink',
+    'session/verify-code': 'sessionVerifyCode',
+    'session/callback': 'sessionCallback',
+    'session/end': 'sessionEnd',
     'success': 'success',
   },
 
@@ -75,24 +77,36 @@ const Router = Backbone.Router.extend({
     this.appView.showBallot();
   },
 
-  auth: function (state = 'attesting') {
-    if (Shareabouts.bootstrapped.voterVerified) {
+  session: function () {
+    if (this.appView.isVoterVerified()) {
+      this.navigate('/ballot', { trigger: true, replace: true });
+    } else {
+      this.navigate('/session/start', { trigger: true, replace: true });
+    }
+  },
+
+  sessionStart: function (state = 'attesting') {
+    if (this.appView.isVoterVerified()) {
       this.navigate('/ballot', { trigger: true });
     } else {
       this.appView.showAuth(state);
     }
   },
 
-  authRequestLink: function () {
-    this.auth('requesting_link');
+  sessionRequestLink: function () {
+    this.sessionStart('requesting_link');
   },
 
-  authVerifyCode: function () {
-    this.auth('verifying_code');
+  sessionVerifyCode: function () {
+    this.sessionStart('verifying_code');
   },
 
-  authCallback: function () {
+  sessionCallback: function () {
     this.appView.showAuth('callback');
+  },
+
+  sessionEnd: function () {
+    this.appView.endSession();
   },
 
   success: function () {
