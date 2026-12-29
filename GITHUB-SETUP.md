@@ -47,6 +47,19 @@ The Ballot Content Manager enables staff administrators to edit and translate ba
 6. Choose **Only select repositories** and select `shareabouts-pbboston`.
 7. Once installed, note the **Installation ID** from the URL (e.g. `https://github.com/organizations/poepublic/settings/installations/<INSTALLATION_ID>`).
 
+### Protected Branches & Repository Rulesets
+
+Because the Ballot Content Manager commits directly to the configured `GITHUB_BRANCH` via the GitHub Git Data API (`PATCH /git/refs/heads/<branch>`), any **branch protection rule** or **repository ruleset** that requires pull requests or restricts direct pushes on that branch will block saves with an HTTP `422` error.
+
+If `GITHUB_BRANCH` is covered by a repository ruleset or branch protection rule (for example, a ruleset targeting `main` or `refs/heads/cycle*`):
+
+1. In the GitHub repository, go to **Settings > Rules > Rulesets** (or **Settings > Branches** for classic branch protection rules).
+2. Open the rule or ruleset that matches your target `GITHUB_BRANCH`.
+3. Under **Bypass list**, click **Add bypass**, select your installed GitHub App (e.g., `Shareabouts PB Boston Content Manager`), and set it to **Always allow**.
+4. Save the ruleset changes.
+
+*(Alternatively, point `GITHUB_BRANCH` to an unprotected deployment branch if you do not want the app bypassing rules on a protected branch.)*
+
 ---
 
 ## 4. Environment Variables Reference
