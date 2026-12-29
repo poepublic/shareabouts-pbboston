@@ -135,13 +135,16 @@
   <script src="{% static 'libs/load-image.js' %}"></script>
   <script src="{% static 'libs/gatekeeper.js' %}"></script>
   <script src="{% static 'libs/swag.min.js' %}"></script>
-
-  <script src="{% static 'js/utils.js' %}"></script>
-  <script src="{% static 'js/template-helpers.js' %}"></script>
   <!-- https://github.com/openplans/handlebars-helpers -->
   <script src="{% static 'libs/handlebars-helpers.js' %}"></script>
   {% else %}
-  <script src="{% static 'dist/libs.min.js' %}?_={{settings.LAST_DEPLOY_DATE}}"></script>
+  <script src="{% static 'dist/votelibs.min.js' %}?_={{settings.LAST_DEPLOY_DATE}}"></script>
+  {% endif %}
+
+  {% if settings.DEBUG %}
+  <script src="{% static 'js/utils.js' %}"></script>
+  <script src="{% static 'js/template-helpers.js' %}"></script>
+  {% else %}
   <script src="{% static 'dist/preload.js' %}?_={{settings.LAST_DEPLOY_DATE}}"></script>
   {% endif %}
 
