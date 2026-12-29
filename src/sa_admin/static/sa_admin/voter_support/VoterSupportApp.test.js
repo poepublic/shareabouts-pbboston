@@ -36,8 +36,8 @@ describe('VoterSupportApp (#240)', () => {
     await flushPromises();
 
     const text = wrapper.text();
-    const directUrl = `${origin}/vote/auth/verify-code?code=7F4A9C`;
-    const manualUrl = `${origin}/vote/auth/verify-code`;
+    const directUrl = `${origin}/vote/session/verify-code?code=7F4A9C`;
+    const manualUrl = `${origin}/vote/session/verify-code`;
 
     expect(text).toContain(directUrl);
     expect(text).toContain(manualUrl);

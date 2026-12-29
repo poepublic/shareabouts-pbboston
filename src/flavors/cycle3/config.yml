@@ -1038,7 +1038,7 @@ faq:
         - question: _(How do I submit my vote?)
           answer: >-
             _(You can submit your vote online through our secure voting platform.
-            <a href="/vote/auth" data-internal="true">Click here to vote</a>.)
+            <a href="/vote/session" data-internal="true">Click here to vote</a>.)
         - question: _(Can I change my vote after submitting it?)
           answer: _(No, once your vote is submitted, it cannot be changed. Please review your choices carefully before finalizing your vote.)
         - question: _(When will the results be announced?)

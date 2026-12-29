@@ -296,7 +296,7 @@ class VerifyCodeUnitTests(SimpleTestCase):
         data = json.loads(response.content)
         self.assertIn('error', data)
 
-    def test_valid_code_sets_session_and_returns_204(self):
+    def test_valid_code_sets_session_and_returns_200_with_voter_id(self):
         from sa_vote.views import verify_code
         cache.set('voter_code:a1b2c3', 'hashed_voter_id', timeout=1800)
 
@@ -307,7 +307,8 @@ class VerifyCodeUnitTests(SimpleTestCase):
         )
         request.session = {}
         response = verify_code(request)
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(json.loads(response.content), {'voter_id': 'hashed_voter_id'})
         self.assertEqual(request.session.get('voter_id'), 'hashed_voter_id')
         self.assertTrue(request.session.get('voter_verified'))
         self.assertEqual(request.session.get('voter_auth_method'), 'manual_code')
@@ -323,7 +324,8 @@ class VerifyCodeUnitTests(SimpleTestCase):
         )
         request.session = {}
         response = verify_code(request)
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(json.loads(response.content), {'voter_id': 'hashed_voter_id'})
         self.assertEqual(request.session.get('voter_id'), 'hashed_voter_id')
         self.assertTrue(request.session.get('voter_verified'))
 
@@ -337,7 +339,7 @@ class VerifyCodeUnitTests(SimpleTestCase):
         )
         request.session = {}
         response = verify_code(request)
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 200)
         self.assertEqual(request.session.get('voter_id'), 'hashed_form_id')
         self.assertTrue(request.session.get('voter_verified'))
 
@@ -721,7 +723,7 @@ class VerifyCodeTestIntegrationTests(SimpleTestCase):
             data=json.dumps({'code': sent_code}),
             content_type='application/json'
         )
-        self.assertEqual(ver_res.status_code, 204)
+        self.assertEqual(ver_res.status_code, 200)
         self.assertTrue(client.session.get('voter_verified'))
         expected_hash = sha256('+15559876543'.encode('utf-8')).hexdigest()
         self.assertEqual(client.session.get('voter_id'), expected_hash)
@@ -1354,7 +1356,7 @@ class StrivacitySessionTests(SimpleTestCase):
         client = Client()
         with override_settings(SHAREABOUTS={**settings.SHAREABOUTS, 'BALLOTBOX_KEY': 'test-key'}):
             res = client.post(
-                '/vote/auth/strivacity-session',
+                '/vote/session/strivacity',
                 data=json.dumps({'id_token': token}),
                 content_type='application/json',
             )
@@ -1362,6 +1364,7 @@ class StrivacitySessionTests(SimpleTestCase):
         self.assertEqual(res.status_code, 200)
         data = json.loads(res.content)
         self.assertEqual(data['status'], 'ok')
+        self.assertEqual(data['voter_id'], 'user-sub-1234')
         self.assertEqual(data['claims']['sub'], 'user-sub-1234')
         self.assertEqual(data['claims']['email'], 'voter@example.com')
         self.assertEqual(data['claims']['account_type'], 'guest')
@@ -1389,7 +1392,7 @@ class StrivacitySessionTests(SimpleTestCase):
         client = Client()
         with override_settings(SHAREABOUTS={**settings.SHAREABOUTS, 'BALLOTBOX_KEY': 'test-key'}):
             res = client.post(
-                '/vote/auth/strivacity-session',
+                '/vote/session/strivacity',
                 data=json.dumps({'id_token': token}),
                 content_type='application/json',
             )
@@ -1404,7 +1407,7 @@ class StrivacitySessionTests(SimpleTestCase):
     def test_missing_id_token_returns_403(self):
         client = Client()
         res = client.post(
-            '/vote/auth/strivacity-session',
+            '/vote/session/strivacity',
             data=json.dumps({}),
             content_type='application/json',
         )
@@ -1430,7 +1433,7 @@ class StrivacitySessionTests(SimpleTestCase):
         ]
         for bad_token in bad_tokens:
             res = client.post(
-                '/vote/auth/strivacity-session',
+                '/vote/session/strivacity',
                 data=json.dumps({'id_token': bad_token}),
                 content_type='application/json',
             )

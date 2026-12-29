@@ -265,7 +265,7 @@ def verify_code(request: HttpRequestWithConfig) -> HttpResponse:
     request.session['voter_id'] = voter_id
     request.session['voter_verified'] = True
     request.session['voter_auth_method'] = 'manual_code'
-    return HttpResponse(status=204)
+    return JsonResponse({'voter_id': voter_id}, status=200)
 
 
 def verify_code_test(request: HttpRequest) -> HttpResponse:
@@ -394,6 +394,7 @@ def strivacity_session(request: HttpRequestWithConfig) -> HttpResponse:
 
     return JsonResponse({
         'status': 'ok',
+        'voter_id': voter_id,
         'claims': claims,
         'has_voted': has_voted,
         'has_survey': has_survey,

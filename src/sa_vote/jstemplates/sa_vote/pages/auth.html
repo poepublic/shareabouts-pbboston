@@ -85,7 +85,7 @@
                 <p><strong>{{#_}}Don't have an email address, or prefer not to use Boston Home?{{/_}}</strong> {{#_}}We still want your vote. Call the Office of Participatory Budgeting at <a href="tel:617-635-3061" class="dark-mode-highlight">617-635-3061</a> and leave a message with your phone number. A staff member will text you a one-time link and a voter code. You can also vote in person at Boston City Hall.{{/_}}</p>
             </div>
 
-            <a data-internal="true" href="/vote/auth/verify-code" class="already-have-voter-code button-secondary">{{#_}}I already have a voter code{{/_}}</a></p>
+            <a data-internal="true" href="/vote/session/verify-code" class="already-have-voter-code button-secondary">{{#_}}I already have a voter code{{/_}}</a></p>
         </div>
     </form>
 
@@ -108,7 +108,7 @@
                 <span class="disabled-label">{{#_}}Verifying...{{/_}}</span>
             </button>
 
-            <a data-internal="true" href="/vote/auth/request-link" class="need-a-voter-code button-secondary">{{#_}}Access the ballot with an email address instead{{/_}}</a>
+            <a data-internal="true" href="/vote/session/request-link" class="need-a-voter-code button-secondary">{{#_}}Access the ballot with an email address instead{{/_}}</a>
         </div>
     </form>
 
@@ -125,7 +125,7 @@
             data-error-callback-failed="{{#_}}This one-time link couldn't be verified. Please request a new one-time link by clicking below.{{/_}}"></p>
 
         <div id="auth-callback-actions" class="auth-bottom-container" hidden>
-            <a data-internal="true" href="/vote/auth/request-link" class="button-secondary">{{#_}}Get a new one-time link{{/_}}</a>
+            <a data-internal="true" href="/vote/session/request-link" class="button-secondary">{{#_}}Get a new one-time link{{/_}}</a>
         </div>
     </div>
 
