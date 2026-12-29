@@ -311,7 +311,7 @@ export const AuthView = Backbone.View.extend({
         const state = await this.strivacityHandler.startSession();
 
         if (this.strivacityFlow?.session?.id_token) {
-          const isFreshSession = !state;
+          const isFreshSession = !state || !!state.finalizeUrl;
           if (isFreshSession) {
             await this._finishStrivacityVerification();
             return null;
