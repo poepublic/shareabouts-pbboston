@@ -1,4 +1,3 @@
-<script src="https://js.sentry-cdn.com/{{ settings.RAVEN_CONFIG.public_key }}.min.js" crossorigin="anonymous"></script>
 <script>
   function initAjaxErrorHandling() {
     if (!window.$) {
@@ -9,8 +8,6 @@
     $(document).ajaxError(function(event, jqXHR, ajaxSettings, thrownError) {
       var statusText = thrownError || jqXHR.statusText;
       var messageTitle = jqXHR.status + ': ' + statusText;
-
-      Sentry.init({ dsn: '{{ settings.RAVEN_CONFIG.public_dsn }}' });
 
       Sentry.setUser(Shareabouts && Shareabouts.bootstrapped && Shareabouts.bootstrapped.currentUser)
 
@@ -27,5 +24,9 @@
     });
   }
 
-  initAjaxErrorHandling();
+  window.sentryOnLoad = function () {
+    Sentry.init({ dsn: '{{ settings.RAVEN_CONFIG.public_dsn }}' });
+    initAjaxErrorHandling();
+  };
 </script>
+<script src="https://js.sentry-cdn.com/{{ settings.RAVEN_CONFIG.public_key }}.min.js" data-lazy="no" crossorigin="anonymous"></script>
