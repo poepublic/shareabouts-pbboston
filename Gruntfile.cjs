@@ -58,6 +58,17 @@ module.exports = function(grunt) {
                                            '<%= dirs.src %>/libs/gatekeeper.js',
                                            '<%= dirs.src %>/libs/swag.min.js',
                                            '<%= dirs.src %>/libs/jquery.scrollTo.js',
+                                           '<%= dirs.src %>/libs/handlebars-helpers.js'],
+          '<%= dirs.dest %>/votelibs.min.js': ['<%= dirs.src %>/libs/underscore.js',
+                                           '<%= dirs.src %>/libs/backbone.js',
+                                           '<%= dirs.src %>/libs/backbone.marionette.js',
+                                           '<%= dirs.src %>/libs/handlebars-v3.0.3.js',
+                                           '<%= dirs.src %>/libs/moment-with-locales.min.js',
+                                           '<%= dirs.src %>/libs/binaryajax.js',
+                                           '<%= dirs.src %>/libs/exif.js',
+                                           '<%= dirs.src %>/libs/load-image.js',
+                                           '<%= dirs.src %>/libs/gatekeeper.js',
+                                           '<%= dirs.src %>/libs/swag.min.js',
                                            '<%= dirs.src %>/libs/handlebars-helpers.js']
         }
       }

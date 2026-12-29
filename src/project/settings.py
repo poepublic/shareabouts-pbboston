@@ -158,7 +158,6 @@ MIDDLEWARE = (
     # 'django.middleware.clickjacking.XFrameOptionsMiddleware',
 )
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 SESSION_COOKIE_NAME = 'sa-web-session'
 
 ROOT_URLCONF = 'project.urls'
@@ -193,6 +192,7 @@ INSTALLED_APPS = (
 
     # Instance-specific app
     'pbboston',
+    'sa_vote',
 
     # Project apps
     'sa_web',
@@ -273,8 +273,12 @@ if 'REDIS_URL' in env:
         }
     }
 
-    # Django sessions
-    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+# Allow overriding SESSION_ENGINE via env (defaults to signed_cookies or cache)
+SESSION_ENGINE = env.get(
+    'SESSION_ENGINE',
+    'django.contrib.sessions.backends.cache' if 'REDIS_URL' in env
+    else 'django.contrib.sessions.backends.signed_cookies'
+)
 
 if 'SITE_ROOT' in env:
     SITE_ROOT = env.get('SITE_ROOT')
@@ -290,6 +294,22 @@ if 'SHAREABOUTS_DATASET_ROOT' in env:
     SHAREABOUTS['DATASET_ROOT'] = env.get('SHAREABOUTS_DATASET_ROOT')
 if 'SHAREABOUTS_DATASET_KEY' in env:
     SHAREABOUTS['DATASET_KEY'] = env.get('SHAREABOUTS_DATASET_KEY')
+if 'SHAREABOUTS_BALLOTBOX_ID' in env:
+    SHAREABOUTS['BALLOTBOX_ID'] = env.get('SHAREABOUTS_BALLOTBOX_ID')
+if 'SHAREABOUTS_BALLOTBOX_KEY' in env:
+    SHAREABOUTS['BALLOTBOX_KEY'] = env.get('SHAREABOUTS_BALLOTBOX_KEY')
+
+GITHUB_APP_ID = env.get('GITHUB_APP_ID')
+GITHUB_APP_INSTALLATION_ID = env.get('GITHUB_APP_INSTALLATION_ID')
+GITHUB_APP_PRIVATE_KEY_PATH = env.get('GITHUB_APP_PRIVATE_KEY_PATH')
+GITHUB_APP_PRIVATE_KEY = env.get('GITHUB_APP_PRIVATE_KEY')
+GITHUB_TOKEN = env.get('GITHUB_TOKEN')
+GITHUB_REPO = env.get('GITHUB_REPO')
+GITHUB_BRANCH = env.get('GITHUB_BRANCH')
+
+GOOGLE_TRANSLATE_API_KEY = env.get('GOOGLE_TRANSLATE_API_KEY') or env.get('GOOGLE_API_KEY')
+GOOGLE_TRANSLATE_PROJECT_ID = env.get('GOOGLE_TRANSLATE_PROJECT_ID') or env.get('GOOGLE_CLOUD_PROJECT')
+GOOGLE_TRANSLATE_ACCESS_TOKEN = env.get('GOOGLE_TRANSLATE_ACCESS_TOKEN')
 
 if all([key in env for key in ('SHAREABOUTS_AWS_KEY',
                                    'SHAREABOUTS_AWS_SECRET',
@@ -356,12 +376,25 @@ if 'GOOGLE_ANALYTICS_DOMAIN' in env:
 MAPQUEST_KEY = env.get('MAPQUEST_KEY', '')
 MAPBOX_TOKEN = env.get('MAPBOX_TOKEN', '')
 
+TWILIO_ACCOUNT_SID = env.get('TWILIO_ACCOUNT_SID', '')
+TWILIO_API_KEY = env.get('TWILIO_API_KEY', '')
+TWILIO_API_SECRET = env.get('TWILIO_API_SECRET', '')
+TWILIO_PHONE_NUMBER = env.get('TWILIO_PHONE_NUMBER', '')
+
+# Legacy SMS voter code generation feature flag (disabled by default)
+ENABLE_SMS_VOTER_CODES = env.get('ENABLE_SMS_VOTER_CODES', '').lower() in ('1', 'true', 'yes', 'on')
+
+# Boston Home (Strivacity) OIDC configuration for Native Journey auth
+STRIVACITY_ISSUER = env.get('STRIVACITY_ISSUER')
+STRIVACITY_CLIENT_ID = env.get('STRIVACITY_CLIENT_ID')
+
 # Error logging
 import raven
 import re
 RAVEN_CONFIG = {
     'dsn': os.environ.get('SENTRY_DSN'),
     'public_dsn': re.sub(':[^/@]+', '', os.environ.get('SENTRY_DSN', '')),
+    'public_key': os.environ.get('SENTRY_PUBLIC_KEY'),
 }
 
 # Django Vite configuration
