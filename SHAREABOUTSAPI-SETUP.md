@@ -20,7 +20,21 @@ This guide describes how to provision and configure a Shareabouts API dataset fo
 2. Under **DataSets**, create a new dataset for the PB cycle (matching the convention of previous cycles, e.g., `pbboston-cycle3` under the owner account).
 3. Record the full dataset URL root (for example, `https://shareaboutsapi.poepublic.com/api/v2/<owner>/datasets/<dataset-slug>`). This becomes `SHAREABOUTS_DATASET_ROOT`.
 4. Add allowed **Origins** (CORS) for any browser origins that will call the API directly (local dev, staging, and production domains).
-5. Create the **ballotbox `Place`** inside the dataset (typically located at Boston City Hall, with a descriptive type/name identifying it as the ballotbox).
+5. Create the **ballotbox `Place`** inside the dataset (typically located at Boston City Hall, with a descriptive type/name identifying it as the ballotbox). For example, `POST` the following to the dataset:
+   ```json
+   {
+       "type": "Feature",
+       "geometry": {
+           "type": "Point",
+           "coordinates": [-71.05797, 42.36062]
+       },
+       "properties": {
+           "submitter": null,
+           "visible": true,
+           "location_type": "ballot_box"
+       }
+   }
+   ```
 6. Record the numeric primary key (`id`) of the ballotbox `Place`. This becomes `SHAREABOUTS_BALLOTBOX_ID`.
 
 ---

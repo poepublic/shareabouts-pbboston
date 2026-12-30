@@ -225,6 +225,47 @@ class GitHubContentManagerUnitTests(SimpleTestCase):
         self.assertEqual(err.head_sha, 'movedhead')
         self.assertIn('src/flavors/cycle3/ballot/prop1/info.yaml', err.conflicting_files)
 
+    def test_commit_proposal_changes_422_without_head_change_logs_and_reraises(self):
+        from github import GithubException
+
+        mock_ref = MagicMock()
+        mock_ref.object.sha = 'basehead'
+        mock_ref.edit.side_effect = GithubException(
+            422,
+            {'message': 'Repository rule violations found: Changes must be made through a pull request.'},
+            {},
+        )
+        self.mock_repo.get_git_ref.return_value = mock_ref
+
+        blob = MagicMock(sha='blobsha1')
+        self.mock_repo.create_git_blob.return_value = blob
+
+        base_commit = MagicMock()
+        base_commit.tree = MagicMock(sha='basetree')
+        self.mock_repo.get_git_commit.return_value = base_commit
+
+        new_tree = MagicMock(sha='newtree')
+        self.mock_repo.create_git_tree.return_value = new_tree
+
+        new_commit = MagicMock(sha='newcommit')
+        self.mock_repo.create_git_commit.return_value = new_commit
+
+        with self.assertLogs('sa_admin.github', level='WARNING') as log_cm:
+            with self.assertRaises(GithubException) as exc_cm:
+                self.mgr.commit_proposal_changes(
+                    base_sha='basehead',
+                    files_to_update={'src/flavors/cycle3/ballot/prop1/info.yaml': 'amount: 1000'},
+                    slug='prop1',
+                    user_sso_id='user123',
+                )
+
+        self.assertEqual(exc_cm.exception.status, 422)
+        self.assertEqual(mock_ref.edit.call_count, 1)
+        self.assertTrue(
+            any('Repository rule violations found' in msg for msg in log_cm.output),
+            f'Expected exc.data in warning logs, got: {log_cm.output}',
+        )
+
     def test_commit_proposal_changes_rename_prunes_old_files(self):
         mock_ref = MagicMock()
         mock_ref.object.sha = 'basehead'

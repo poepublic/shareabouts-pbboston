@@ -432,8 +432,18 @@ class GitHubContentManager:
                 }
             except GithubException as exc:
                 if exc.status == 422:
+                    logger.warning(
+                        "GitHub ref update rejected (422) on branch '%s' (attempt %d): %s",
+                        self.branch,
+                        attempt + 1,
+                        exc.data,
+                    )
                     new_ref = repo.get_git_ref(f"heads/{self.branch}")
                     new_head_sha = new_ref.object.sha
+                    if new_head_sha == current_base_sha:
+                        # HEAD did not move, so this 422 is not a fast-forward race
+                        # (e.g., branch protection or repository ruleset violation).
+                        raise
                     conflicts, tree_sha = self._check_conflicts(repo, current_base_sha, new_head_sha, all_target_paths)
                     if conflicts:
                         raise GitConflictError(
