@@ -694,6 +694,70 @@ details[open] summary.faq-question:after {
   margin: 0;
 }
 
+.survey-page-headers .survey-checklist-count {
+  color: inherit;
+}
+
+ul.survey-checklist {
+  list-style: none;
+  padding-left: 0;
+  margin-left: 0;
+}
+
+.survey-checklist-item {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 1rem;
+}
+
+.survey-checklist li {
+  padding-left: 0;
+}
+
+.survey-checklist-item-left {
+  display: flex;
+  flex-direction: column;
+}
+
+input[type="checkbox"].survey-checklist-item-checkbox {
+  margin-top: 0.5rem;
+  margin-right: 1rem;
+  height: 30px;
+  width: 30px;
+}
+
+.survey-checklist-item-title {
+  font-weight: 700;
+}
+
+.survey-checklist-item-description {
+  font-weight: normal;
+  margin-bottom: 0;
+  text-transform: none;
+}
+
+a.survey-checklist-link {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 1rem;
+  color: var(--iia-electric-purple);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: none;
+}
+
+a.survey-checklist-link:hover {
+  background-color: var(--iia-fog-grey);
+}
+
+a.survey-checklist-link:focus-visible {
+  outline: 3px solid var(--iia-electric-purple);
+  outline-offset: 2px;
+}
+
 .survey-race-options {
   list-style: none;
   display: flex;
@@ -708,9 +772,13 @@ details[open] summary.faq-question:after {
 }
 
 /* Success/survey page */
-.survey, .newsletter-signup, .share-promo {
+#survey-section, #newsletter-section, #share-section {
+  scroll-margin-top: calc(var(--banner-height, 5rem) + 1rem);
+}
+
+.next-steps, .survey, .newsletter-signup, .share-promo {
   background: white;
-  padding: 1rem;
+  padding: 2rem;
   border-radius: 0.5rem;
 }
 
@@ -1089,10 +1157,33 @@ summary.survey-select-input,
   }
 
   /* Survey page */
-  .survey, .newsletter-signup, .share-promo {
+  .next-steps, .survey, .newsletter-signup, .share-promo {
     width: 800px;
-    padding: 1rem;
+    padding: 2rem;
     border-radius: 0.5rem;
+  }
+
+  .survey-checklist-item-left {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    align-items: baseline;
+    column-gap: 1rem;
+    flex: 1;
+  }
+
+  a.survey-checklist-link {
+    align-self: baseline;
+    justify-self: end;
+    margin-top: 0;
+    text-align: center;
+  }
+
+  .survey-checklist-item-title {
+    font-size: 1.3rem;
+  }
+
+  .survey-checklist-item-description {
+    font-size: 1.3rem;
   }
 }
 
@@ -1350,12 +1441,17 @@ summary.survey-select-input,
   }
 
   /* Survey */
-  .survey, .newsletter-signup, .share-promo {
+  .next-steps, .survey, .newsletter-signup, .share-promo {
     background: var(--iia-callout-blue);
   }
 
   .survey-page-headers {
     color: white;
+  }
+  
+  a.survey-checklist-link:hover {
+    color: var(--iia-dark-blue);
+    background: var(--iia-electric-purple-alt);
   }
 
   /* Header icons */
