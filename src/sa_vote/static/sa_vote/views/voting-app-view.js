@@ -107,7 +107,7 @@ export const VotingAppView = Backbone.View.extend({
   /**
    * Explicitly ends the active voting session (for shared-device same-tab
    * handoff): clears the Django session via `/vote/unverify`, clears
-   * `sessionStorage`, and navigates to `/session/start`.
+   * `sessionStorage`, and navigates to the voting home page.
    */
   endSession: async function() {
     try {
@@ -116,7 +116,7 @@ export const VotingAppView = Backbone.View.extend({
       // Proceed with clearing local tab state even if the network request fails.
     }
     this.setVoterVerified(false);
-    this.router.navigate('/session/start', { trigger: true });
+    this.router.navigate('/', { trigger: true });
   },
 
   handleInternalLinkClick: function (evt) {
