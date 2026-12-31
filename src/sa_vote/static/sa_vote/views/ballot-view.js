@@ -234,18 +234,29 @@ export const BallotView = Backbone.View.extend({
     // Don't trigger the form to submit yet.
     evt.preventDefault();
 
-    // If the `vote-confirm-overlay` is already shown, don't show again.
-    if (this.$('#vote-confirm-overlay').length >= 1) {
+    // If the vote confirm dialog is already shown, don't show again.
+    if (this.$('#vote-confirm-modal').length >= 1) {
       return;
     }
 
     const selected = this.getSelectedProposals();
     const modalTemplate = Handlebars.templates['sa_vote/includes/vote-confirm-modal'];
     this.$('form').append(modalTemplate({ proposals: selected }));
+
+    const dialog = this.el.querySelector('#vote-confirm-modal');
+    if (dialog) {
+      dialog.addEventListener('close', () => dialog.remove(), { once: true });
+      dialog.showModal();
+    }
   },
 
   closeVoteConfirmModal: function () {
-    this.$('#vote-confirm-overlay').remove();
+    const dialog = this.el.querySelector('#vote-confirm-modal');
+    if (dialog?.open) {
+      dialog.close();
+    } else if (dialog) {
+      dialog.remove();
+    }
   },
 
   submitVote: async function (evt) {
