@@ -5,6 +5,7 @@ import { PrivacyView } from './privacy-view.js';
 import { TermsView } from './terms-view.js';
 import { AuthView } from './auth-view.js';
 import { SurveyView } from './survey-view.js';
+import { focusScreenHeading, updateDocumentTitle } from '../focus.js';
 
 const verified = Shareabouts.bootstrapped.voterVerified;
 
@@ -133,11 +134,22 @@ export const VotingAppView = Backbone.View.extend({
 
 
   _replaceCurrentView: function (view) {
+    // isNavigation is true when swapping from an existing view rather than
+    // rendering the first view on initial page load. It's used so we don't
+    // steal focus past the site header when a user first lands on the page.
+    const isNavigation = !!this.currentView;
+
     if (this.currentView) {
       this.currentView.remove();
     }
     this.currentView = view.render();
     this.el.append(this.currentView.el);
+    updateDocumentTitle(this.currentView.el);
+
+    if (isNavigation) {
+      window.scrollTo(0, 0);
+      focusScreenHeading(this.currentView.el);
+    }
   },
 
   showHome: function () {

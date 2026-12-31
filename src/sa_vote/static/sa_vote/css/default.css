@@ -51,6 +51,11 @@ h2 {
   font-size: 1.5rem;
 }
 
+/* Programmatic header focus shouldn't draw a focus ring for touch/pointer users. */
+h1[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 #app {
   flex: 1;
   background-image: linear-gradient(

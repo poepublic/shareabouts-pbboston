@@ -3,7 +3,7 @@
 
     <div class="auth-step auth-current-step auth-verified-container" data-state="verified">
         <header class="auth-header-container">
-            <h1 class="page-header auth-icon-header">{{#_}}You're all set to vote!{{/_}}</h1>
+            <h1 tabindex="-1" class="page-header auth-icon-header">{{#_}}You're all set to vote!{{/_}}</h1>
         </header>
 
         <p>{{#_}}<a href="/vote/ballot" data-internal="true">Open your ballot.</a>{{/_}}</p>
@@ -15,7 +15,7 @@
 
     <form class="auth-step auth-attestation-container" data-state="attesting">
         <header class="auth-header-container">
-            <h1 class="auth-page-header page-header auth-icon-header">{{#_}}Confirm you can vote{{/_}}</h1>
+            <h1 tabindex="-1" class="auth-page-header page-header auth-icon-header">{{#_}}Confirm you can vote{{/_}}</h1>
         </header>
 
         <div class="auth-eligibility-attestation-container">
@@ -60,7 +60,7 @@
 
     <form class="auth-step auth-request-link-container" data-state="requesting_link">
         <header class="auth-header-container">
-            <h1 class="page-header auth-icon-header">{{#_}}Verify your email to vote&hellip;{{/_}}</h1>
+            <h1 tabindex="-1" class="page-header auth-icon-header">{{#_}}Verify your email to vote&hellip;{{/_}}</h1>
         </header>
 
         <div class="auth-email-container">
@@ -91,7 +91,7 @@
 
     <form class="auth-step auth-verify-code-container" data-state="verifying_code">
         <header class="auth-header-container">
-            <h1 class="page-header auth-icon-header">{{#_}}Enter your voter code&hellip;{{/_}}</h1>
+            <h1 tabindex="-1" class="page-header auth-icon-header">{{#_}}Enter your voter code&hellip;{{/_}}</h1>
         </header>
 
         <div class="auth-phone-number-container">
@@ -115,7 +115,7 @@
     <div class="auth-step auth-callback-container" data-state="callback">
         <header class="auth-header-container">
             <img class="success-icon" src="/static/img/iia/ProcessIcon_05_Black.svg" alt="">
-            <h1>{{#_}}Opening your ballot&hellip;{{/_}}</h1>
+            <h1 tabindex="-1">{{#_}}Opening your ballot&hellip;{{/_}}</h1>
         </header>
 
         <p id="auth-callback-status">{{#_}}Confirming your email verification with the City of Boston. We will automatically show you the ballot in just a moment.{{/_}}</p>

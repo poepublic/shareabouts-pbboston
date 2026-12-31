@@ -144,6 +144,7 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     globalThis.Shareabouts.bootstrapped.voterVerified = false;
     globalThis.Shareabouts.bootstrapped.voterId = null;
     window.history.replaceState({}, '', '/vote/session/start');
+    window.scrollTo = vi.fn();
     globalThis.fetch = vi.fn();
     globalThis.alert = vi.fn();
     HTMLDialogElement.prototype.showModal = vi.fn();
@@ -643,5 +644,49 @@ describe('sa_vote AuthView & Router validation tests (#240)', () => {
     expect(view.el.querySelector('#voter-code-input').value).toBe('BAD123');
     expect(app.setVoterVerified).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('moves focus to the visible requesting_link heading when advancing from attestation', async () => {
+    const { app } = createMockApp();
+    document.title = 'Ideas in Action';
+    mockStartSession.mockResolvedValueOnce({ screen: 'identification', forms: [] });
+
+    const view = new AuthView({
+      app,
+      state: 'attesting',
+      neighborhoods: globalThis.Shareabouts.bootstrapped.neighborhoods.features,
+    }).render();
+    document.querySelector('#app').append(view.el);
+
+    view.el.querySelector('#voter-attestation-checkbox').checked = true;
+    view.el.querySelector('#voter-neighborhood-input').value = 'Dorchester';
+    view.el.querySelector('form[data-state="attesting"]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+    const nextHeading = view.el.querySelector('[data-state="requesting_link"] h1');
+    expect(document.activeElement).toBe(nextHeading);
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(document.title).toContain('Verify your email to vote');
+  });
+
+  it('VotingAppView focuses the new screen heading on subsequent navigations, not on initial render', async () => {
+    const { VotingAppView } = await import('./voting-app-view.js');
+    const appView = new VotingAppView({ el: document.querySelector('#app'), router: { navigate: vi.fn() } });
+
+    // Initial render should update document.title without moving focus away from the top
+    appView.showAuth('attesting');
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    const firstHeading = appView.el.querySelector('[data-state="attesting"] h1');
+    expect(document.activeElement).not.toBe(firstHeading);
+    expect(document.title).toContain('Confirm you can vote');
+
+    // Subsequent view swap should focus the new screen's heading and update document.title
+    appView.showAuth('verifying_code');
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    const nextHeading = appView.el.querySelector('[data-state="verifying_code"] h1');
+    expect(document.activeElement).toBe(nextHeading);
+    expect(document.title).toContain('Enter your voter code');
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 });
