@@ -71,8 +71,8 @@
 
     {% block pre_pages_nav %}{% endblock %}
     <div id="pages-nav-container">
-      <a href="#" id="nav-btn">&equiv;</a>
-      <nav class="access" aria-label="{% translate 'Vote app navigation' %}">
+      <a href="#" id="nav-btn" role="button" aria-label="{% translate 'Toggle Menu' %}" aria-controls="vote-app-nav" aria-expanded="false"><span aria-hidden="true">&equiv;</span></a>
+      <nav id="vote-app-nav" class="access" aria-label="{% translate 'Vote app navigation' %}">
         <ul class="menu">
           <li class="menu-item">
             <a class="btn btn-block btn-secondary" href="/vote" data-internal="true">{% translate "Home" %}</a>
@@ -95,7 +95,12 @@
     <script>
       document.getElementById('nav-btn').addEventListener('click', function(e) {
         e.preventDefault();
-        document.querySelector('nav.access').classList.toggle('is-exposed');
+        const menuEl = document.querySelector('nav.access');
+        const btnEl = document.getElementById('nav-btn');
+        const isAlreadyExposed = menuEl.classList.contains('is-exposed');
+
+        menuEl.classList.toggle('is-exposed', !isAlreadyExposed);
+        btnEl.setAttribute('aria-expanded', (!isAlreadyExposed).toString());
       });
     </script>
     {% block post_pages_nav %}{% endblock %}

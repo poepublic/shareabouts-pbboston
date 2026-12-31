@@ -1,5 +1,6 @@
 import { FallbackError, initFlow } from '@strivacity/sdk-core';
 import { showModalPopup } from './modal-popup-view';
+import { focusScreenHeading, updateDocumentTitle } from '../focus.js';
 
 /**
  * Extracts OAuth callback parameters (e.g., `code`, `state`, `error`) from the
@@ -431,6 +432,9 @@ export const AuthView = Backbone.View.extend({
     this.currentState = 'requesting_link';
     this.updateVisibleStep();
     this.app.router.navigate('/session/request-link', { trigger: false });
+    window.scrollTo(0, 0);
+    updateDocumentTitle(this.el);
+    focusScreenHeading(this.el);
     if (this.currentState === 'requesting_link') {
       this._ensureStrivacitySession();
     }
